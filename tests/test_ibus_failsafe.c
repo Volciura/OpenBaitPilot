@@ -13,10 +13,19 @@ static uint16_t size, position;
 static uint32_t now;
 uint32_t test_dma_tc_pending;
 static unsigned starts;
+static uint8_t idle_during_tick;
 HAL_StatusTypeDef HAL_UART_AbortReceive(UART_HandleTypeDef *uart) {
     uart->ErrorCode=0; stream.CR=0; test_dma_tc_pending=0; return HAL_OK;
 }
-uint32_t HAL_GetTick(void) { return now; }
+uint32_t HAL_GetTick(void) {
+    uint32_t sampled=now;
+    if(idle_during_tick) {
+        idle_during_tick=0;
+        ++now;
+        IBUS_RxIdle();
+    }
+    return sampled;
+}
 HAL_StatusTypeDef HAL_UART_Receive_DMA(UART_HandleTypeDef *uart,uint8_t *buffer,uint16_t length) {
     assert(uart==&huart2);
     rx=buffer; size=length; position=0; stream.NDTR=size; stream.CR=DMA_SxCR_EN;
@@ -92,11 +101,144 @@ static void frame(uint16_t throttle,int corrupt) {
     feed(bytes,13); feed(bytes+13,19); /* Fragmented frame across DMA polls. */
 }
 static void control(Autopilot *a,ActuatorState *out,RcState *rc) {
-    uint16_t ch[10]; for(unsigned i=0;i<10;++i) ch[i]=ibus_channels[i];
-    uint8_t linked=IBUS_ControlValid();
-    RC_Update(rc,&rc_config,ch,linked,now);
+    RcFrame sample;
+    IBUS_GetSnapshot(&sample);
+    const uint16_t *ch=sample.channels;
+    RC_UpdateFrame(rc,&rc_config,&sample,now);
     GPS_Data gps={0}; OrientationData orientation={0};
-    Autopilot_Update(a,out,&actuator_config,rc,ch,linked,&gps,&orientation,now);
+    Autopilot_Update(a,out,&actuator_config,rc,ch,rc->frame_valid,&gps,&orientation,now);
+}
+
+static void packet(uint8_t bytes[32],uint16_t mode,unsigned axis,uint16_t value) {
+    memset(bytes,0,32); bytes[0]=0x20; bytes[1]=0x40;
+    for(unsigned i=0;i<14;++i) {
+        uint16_t v=i==2?1000:i==8?mode:1500;
+        if(i==axis) v=value;
+        bytes[2+2*i]=(uint8_t)v; bytes[3+2*i]=(uint8_t)(v>>8);
+    }
+    checksum(bytes);
+}
+static void navigation_control(Autopilot *a,ActuatorState *out,RcState *rc) {
+    RcFrame f; IBUS_GetSnapshot(&f);
+    RC_UpdateFrame(rc,&rc_config,&f,now);
+    GPS_Data gps={.latitude_e7=500000000,.longitude_e7=300000000,
+        .valid=1,.fix_quality=1,.satellites=10,.hdop=.9f,
+        .motion_valid=1,.course_valid=1,.rmc_ms=now,.gga_ms=now,.last_update_ms=now};
+    OrientationData orientation={.heading_valid=1,.gyro_valid=1,.timestamp_ms=now};
+    Autopilot_Update(a,out,&actuator_config,rc,f.channels,rc->frame_valid,&gps,&orientation,now);
+}
+static void radio_commands(void) {
+    /* Full DMA -> decoder -> RC -> mission/waypoint/output acceptance chain. */
+    for(unsigned mode=1000;mode<=2000;mode+=500) {
+        for(unsigned axis=0;axis<4;++axis) {
+            if(axis==2 || (mode==1000 && axis!=3) || (mode!=1000 && axis==3)) continue;
+            for(unsigned corrupt=0;corrupt<2;++corrupt) {
+                now=0; assert(IBUS_Init()==HAL_OK); IBUS_SetFailsafeChannel(0,0,0);
+                Autopilot a; Autopilot_Init(&a,0,0);
+                NavPoint base={500000000,300000000};
+                Waypoints_SelectNearest(&a.waypoints,base,500);
+                assert(Waypoints_Save(&a.waypoints,0,base,APPROACH_STRAIGHT));
+                assert(Waypoints_Save(&a.waypoints,1,Nav_Project(base,40,0),APPROACH_STRAIGHT));
+                a.waypoints.dirty=0;
+                uint32_t revision=a.waypoints.revision;
+                ActuatorState out={0}; RcState rc={0}; uint8_t bytes[32];
+                for(unsigned t=0;t<=650;t+=5) {
+                    now=t;
+                    if(t<=500 && t%10==0) {
+                        packet(bytes,(uint16_t)mode,t==500?axis:14,1900); feed(bytes,32);
+                    } else if(corrupt && t>500 && t%10==0) {
+                        packet(bytes,(uint16_t)mode,axis,1900); bytes[31]^=1; feed(bytes,32);
+                    } else IBUS_Process();
+                    navigation_control(&a,&out,&rc);
+                    if(t==480) rc.selected_point=1;
+                    assert(!rc.command_count && !a.mission.session);
+                    assert(!rc.headlight_on && !rc.marker_lights_on);
+                    assert(out.motor_us==1500);
+                }
+                assert(rc.selected_point==1 && a.waypoints.revision==revision);
+                assert(!IBUS_ControlValid());
+            }
+        }
+    }
+    /* Valid repeated input still accepts exactly one Save / point step / light. */
+    for(unsigned kind=0;kind<3;++kind) {
+        now=0; assert(IBUS_Init()==HAL_OK);
+        Autopilot saved; Autopilot_Init(&saved,0,0);
+        NavPoint base={500000000,300000000};
+        Waypoints_SelectNearest(&saved.waypoints,base,500);
+        assert(Waypoints_Save(&saved.waypoints,0,base,APPROACH_STRAIGHT));
+        ActuatorState outputs={0}; RcState decoded={0}; uint8_t input[32];
+        uint32_t revision=saved.waypoints.revision;
+        for(unsigned t=0;t<=900;t+=5) {
+            now=t;
+            if(t%10==0) { packet(input,kind==2?1000:1500,t>=500?(kind==2?3:kind):14,1900); feed(input,32); }
+            else IBUS_Process();
+            navigation_control(&saved,&outputs,&decoded);
+            if(t==480) decoded.selected_point=1;
+        }
+        if(kind==0) assert(decoded.command_count==1 && saved.waypoints.revision==revision+1 && Waypoints_Get(&saved.waypoints,1));
+        if(kind==1) assert(decoded.selected_point==2 && !decoded.command_count);
+        if(kind==2) assert(decoded.marker_lights_on && !decoded.headlight_on);
+    }
+    /* Real repeated frames confirm one command; later link loss preserves it.
+       Exercise both the transport sequence and HAL tick crossing UINT32_MAX. */
+    now=UINT32_MAX-400U; assert(IBUS_Init()==HAL_OK); ibus_valid_frames=UINT32_MAX-3U;
+    Autopilot a; Autopilot_Init(&a,0,now);
+    NavPoint base={500000000,300000000};
+    Waypoints_SelectNearest(&a.waypoints,base,500);
+    assert(Waypoints_Save(&a.waypoints,0,base,APPROACH_STRAIGHT));
+    assert(Waypoints_Save(&a.waypoints,1,Nav_Project(base,40,0),APPROACH_STRAIGHT));
+    ActuatorState out={0}; RcState rc={0}; uint8_t bytes[32];
+    for(unsigned t=0;t<=800;t+=5) {
+        now=UINT32_MAX-400U+t;
+        if(t<=650 && t%10==0) {
+            packet(bytes,2000,t>=500?0:14,1900); feed(bytes,32);
+        } else if(t==750) {
+            /* Process sampled age99, then the RC foreground call crosses100.
+               One coherent validity decision must feed both consumers. */
+            now=UINT32_MAX-400U+749U; IBUS_Process();
+            now=UINT32_MAX-400U+750U;
+        } else IBUS_Process();
+        navigation_control(&a,&out,&rc);
+        if(t==750) assert(IBUS_ControlValid() && !rc.frame_valid && !a.rc_ok && a.mission.session);
+        if(t==480) rc.selected_point=1;
+        if(t<580) assert(!rc.command_count);
+        if(t>=580) assert(rc.command_count==1 && a.mission.session && a.mission.point==1);
+    }
+    assert(!IBUS_ControlValid() && out.motor_us>1500);
+    /* Return of the same Go must retain mission during mode confirmation.
+       Held CH1 must not become a second command. */
+    for(unsigned t=810;t<=1100;t+=10) {
+        now=UINT32_MAX-400U+t; packet(bytes,2000,0,1900); feed(bytes,32);
+        navigation_control(&a,&out,&rc);
+        assert(a.mission.session && rc.command_count==1);
+    }
+    now+=10; packet(bytes,1500,0,1900); feed(bytes,32);
+    navigation_control(&a,&out,&rc);
+    assert(!a.mission.session && out.motor_us==1500); /* SWC stops immediately. */
+}
+static void timestamps_and_queue(void) {
+    uint8_t good[32],bad[32]; packet(good,1000,14,0); memcpy(bad,good,32); bad[31]^=1;
+    now=1000; assert(IBUS_Init()==HAL_OK);
+    receive(good,32); IBUS_RxIdle();
+    now=1080; receive(bad,32); IBUS_RxIdle(); IBUS_Process();
+    assert(ibus_last_frame_ms==1000 && IBUS_ControlValid());
+    now=1101; IBUS_Process(); assert(!IBUS_ControlValid());
+    /* Model IDLE publishing after foreground read an earlier tick. */
+    now=1500; assert(IBUS_Init()==HAL_OK); receive(good,32);
+    idle_during_tick=1; IBUS_Process();
+    assert(IBUS_ControlValid() && ibus_last_frame_ms==1501 && !ibus_overruns);
+    /* Descriptor overflow before the byte ring fills also rejects ambiguity. */
+    now=2000; assert(IBUS_Init()==HAL_OK);
+    for(unsigned i=0;i<20;++i) { receive(good,1); IBUS_RxIdle(); }
+    IBUS_Process(); assert(!IBUS_ControlValid() && ibus_overruns==1);
+    now+=10; feed(good,32); assert(IBUS_ControlValid());
+    /* Multiple timestamped boundaries survive a delayed foreground parse. */
+    now+=10; receive(good,32); IBUS_RxIdle();
+    now+=10; receive(good,32); IBUS_RxIdle(); IBUS_Process();
+    assert(IBUS_ControlValid() && ibus_last_frame_ms==now);
+    RcFrame f; IBUS_GetSnapshot(&f);
+    assert(f.valid && f.channels[13]==1500 && f.received_ms==now);
 }
 int main(void) {
     assert(IBUS_Init()==HAL_OK);
@@ -131,6 +273,8 @@ int main(void) {
     now=100; frame(1800,0);
     for(now=120;now<1200;now+=20) { frame(1800,0); assert(ibus_link_alive && ibus_channels_valid); }
     transport_safety();
+    radio_commands();
+    timestamps_and_queue();
     puts("i-BUS: RF flags/sentinel, DMA wrap/overrun/IRQ race/restart, loss/CRC/rearm PASS");
     return 0;
 }

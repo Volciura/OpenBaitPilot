@@ -9,8 +9,8 @@ typedef enum { SCH_REASON_NONE, SCH_REASON_MODE, SCH_REASON_RC, SCH_REASON_STOP,
 typedef struct {
     SmartCourseHoldState state;
     SCH_Reason reason;
-    uint32_t transition_ms, stable_since, released_ms, fix_ms;
-    uint8_t stable, reacquiring, active;
+    uint32_t transition_ms, stable_since, released_ms, fix_ms, fix_sequence;
+    uint8_t stable, reacquiring, active, initial_capture_completed;
     NavPoint start, previous, line_origin;
     float distance_m, initial_cog, track_deg, target_deg, cross_track_m, rudder;
     HeadingController controller;

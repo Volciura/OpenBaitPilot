@@ -183,7 +183,7 @@ static void scan(void) {
             now+=20; g=gps_at(0,0,now); g.latitude_e7=target.lat_e7; g.longitude_e7=target.lon_e7;
             o=MockOrientation(0,0,now);
             /* Simulate arrival via an already validated slow track. */
-            a.fix_guard=(NavFixGuard){target,now,1,1};
+            a.fix_guard=(NavFixGuard){.last=target,.last_ms=now,.last_sequence=GPS_FixSequence(&g),.seen=1,.good=1};
             Autopilot_Update(&a,&output,&actuator_config,&rc,ch,1,&g,&o,now);
         }
         assert(!a.scan.active || a.scan.index>index);

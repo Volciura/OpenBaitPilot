@@ -79,3 +79,49 @@ void RC_Update(RcState *s, const RcConfig *c, const uint16_t ch[10], uint8_t val
         ++s->command_count;
     }
 }
+
+static void reset_confirmations(RcState *s) {
+    s->ready=s->neutral_timing=0;
+    block(&s->ch1); block(&s->ch2); block(&s->ch4);
+    s->frame_reset=1;
+}
+void RC_ResetInput(RcState *s) {
+    s->mode=s->candidate_mode=RC_INVALID;
+    reset_confirmations(s);
+    /* Keep the consumed sequence: a cache from before a bench/mode reset
+       must not masquerade as the first new sample after the reset. */
+    s->frame_fresh=s->frame_contiguous=s->frame_valid=0;
+}
+void RC_UpdateFrame(RcState *s,const RcConfig *c,const RcFrame *f,uint32_t now) {
+    s->frame_tracked=1;
+    s->frame_fresh=s->frame_contiguous=s->frame_reset=0;
+    if(!f->valid || (uint32_t)(now-f->received_ms)>=RC_FRAME_TIMEOUT_MS) {
+        RC_ResetInput(s);
+        return;
+    }
+    s->frame_valid=1;
+    if(s->frame_seen && f->continuity!=s->frame_continuity) {
+        /* A checksum/range/transport error breaks confirmation, even if the
+           last usable channels remain available until their ordinary timeout. */
+        reset_confirmations(s);
+        if(s->mode==RC_INVALID) s->mode_since=f->received_ms;
+        s->frame_continuity=f->continuity;
+        if(f->sequence==s->frame_sequence) return;
+        s->frame_seen=0;
+    }
+    if(s->frame_seen && f->sequence==s->frame_sequence) return;
+    uint8_t continuous=s->frame_seen &&
+        (uint32_t)(f->sequence-s->frame_sequence)==1U &&
+        (uint32_t)(f->received_ms-s->frame_ms)<=RC_FRAME_MAX_GAP_MS;
+    if(!continuous) {
+        reset_confirmations(s);
+        if(s->mode==RC_INVALID) s->mode_since=f->received_ms;
+    }
+    s->frame_seen=s->frame_fresh=1;
+    s->frame_contiguous=continuous;
+    s->frame_sequence=f->sequence;
+    s->frame_ms=f->received_ms;
+    s->frame_continuity=f->continuity;
+    memcpy(s->sampled_channels,f->channels,sizeof(s->sampled_channels));
+    RC_Update(s,c,f->channels,1,f->received_ms);
+}

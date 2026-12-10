@@ -21,7 +21,18 @@ void BenchSimulator_Process(Autopilot *a, uint32_t now) {
             *a = saved_autopilot;
             orientation_data = saved_orientation;
             memset(&a->fix_guard, 0, sizeof(a->fix_guard));
+            memset(&a->course_hold, 0, sizeof(a->course_hold));
+            Mission_Cancel(&a->mission);
+            a->scan.active=0;
+            a->command_seen=rc_state.command_count;
+            a->last_control_ms=now;
+            a->close_hopper=0;
             a->gps_ok = 0;
+            /* Simulation cannot lend permission or deferred RC commands to
+               real outputs. Require entirely new samples after returning. */
+            RC_ResetInput(&rc_state);
+            actuator_state=(ActuatorState){.motor_us=actuator_config.center_us,
+                .rudder_us=actuator_config.center_us,.ch2_blocked=1};
             active = 0;
         }
         return;
@@ -29,6 +40,10 @@ void BenchSimulator_Process(Autopilot *a, uint32_t now) {
     if (!active) {
         saved_autopilot = *a;
         saved_orientation = orientation_data;
+        a->command_seen=rc_state.command_count;
+        RC_ResetInput(&rc_state);
+        actuator_state=(ActuatorState){.motor_us=actuator_config.center_us,
+            .rudder_us=actuator_config.center_us,.ch2_blocked=1};
         Waypoints_Init(&a->waypoints);
         a->waypoints.selected = 1;
         a->waypoints.lakes[0].used = 1;

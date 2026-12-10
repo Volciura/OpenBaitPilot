@@ -15,9 +15,12 @@ typedef struct {
     FlashPhase phase;
     uint8_t ready, buffer[AP_RECORD_MAX];
     size_t length, offset;
-    uint32_t address, started_ms, generation, points_revision;
+    uint32_t address, started_ms, generation, points_revision, point_save_sequence;
     AP_Settings settings_snapshot;
 } FlashJournal;
 int FlashJournal_Init(FlashJournal *j,const FlashPort *port,Autopilot *a);
 void FlashJournal_Process(FlashJournal *j,Autopilot *a,uint32_t now);
+/* Explicit foreground retry preserves pending RAM edits and diagnostics. It
+   does not reload an older record over the pending transaction. */
+int FlashJournal_Retry(FlashJournal *j);
 #endif

@@ -27,12 +27,54 @@ static void test_lights(void) {
  ch[3]=1500; tick(200); ch[3]=1700; tick(200);
  assert(!s.headlight_on && !s.marker_lights_on);
 }
+
+static void frame_provenance(void) {
+ RcState state={0}; RcConfig config=rc_config;
+ config.mode_ms=30;
+ RcFrame f={.channels={1500,1500,1000,1500,1500,1500,1500,1500,1500,1500},
+     .sequence=1,.valid=1};
+ RC_UpdateFrame(&state,&config,&f,0);
+ for(unsigned time=1;time<100;++time) RC_UpdateFrame(&state,&config,&f,time);
+ assert(state.mode==RC_INVALID && !state.ready); /* No mode proof on cache. */
+ for(unsigned time=100;time<=400;time+=10) {
+  ++f.sequence; f.received_ms=time; RC_UpdateFrame(&state,&config,&f,time);
+ }
+ assert(state.mode==RC_SAVE && state.ready);
+ f.channels[0]=1900;
+ ++f.sequence; f.received_ms=410; RC_UpdateFrame(&state,&config,&f,410);
+ for(unsigned time=411;time<490;++time) RC_UpdateFrame(&state,&config,&f,time);
+ assert(!state.command_count);
+ /* Corrupt reception resets confirmation without inventing a new sample. */
+ ++f.continuity; RC_UpdateFrame(&state,&config,&f,490);
+ assert(!state.ready && !state.command_count);
+ /* A gap and skipped frames each require neutral again. */
+ f.channels[0]=1500;
+ for(unsigned time=520;time<=720;time+=10) {
+  ++f.sequence; f.received_ms=time; RC_UpdateFrame(&state,&config,&f,time);
+ }
+ assert(state.ready);
+ f.channels[0]=1900;
+ for(unsigned time=730;time<=770;time+=10) {
+  ++f.sequence; f.received_ms=time; RC_UpdateFrame(&state,&config,&f,time);
+ }
+ ++f.sequence; f.received_ms=820; RC_UpdateFrame(&state,&config,&f,820);
+ assert(!state.ready && !state.command_count);
+ f.channels[0]=1500;
+ for(unsigned time=830;time<=1030;time+=10) {
+  ++f.sequence; f.received_ms=time; RC_UpdateFrame(&state,&config,&f,time);
+ }
+ assert(state.ready);
+ f.sequence+=2; f.received_ms=1040; f.channels[0]=1900;
+ RC_UpdateFrame(&state,&config,&f,1040);
+ assert(!state.ready && !state.command_count);
+}
 int main(void) {
  tick(150); assert(s.mode==RC_SAVE && s.ready);
  step(1); assert(s.selected_point==1); tick(3000); assert(s.selected_point==1);
  ch[1]=1000; tick(100); assert(s.selected_point==1);
  step(0); assert(s.selected_point==0); step(0); assert(s.selected_point==0);
- for(int i=0;i<12;i++) step(1); assert(s.selected_point==9);
+ for(int i=0;i<12;i++) { step(1); }
+ assert(s.selected_point==9);
  center(); ch[0]=ch[1]=2000; tick(100); assert(s.command_count==0);
  ch[1]=1500; tick(100); assert(s.command_count==0);
  center(); ch[0]=2000; tick(100); assert(s.command_count==1 && s.command_point==9 && s.last_command==1);
@@ -81,5 +123,6 @@ int main(void) {
  assert(IBUS_SENS_Reply(r,v,o)==8);
  assert(o[2]==255 && o[3]==255 && o[4]==255 && o[5]==255);
  test_lights();
+ frame_provenance();
  puts("RC gestures and legacy telemetry protocol: PASS");
 }

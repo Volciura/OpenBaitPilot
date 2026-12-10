@@ -12,7 +12,7 @@ typedef struct {
     uint8_t heading_valid, gyro_valid, simulated;
 } OrientationData;
 typedef struct { float integral, output, target; uint8_t initialized; } HeadingController;
-typedef struct { NavPoint last; uint32_t last_ms; uint8_t seen, good; } NavFixGuard;
+typedef struct { NavPoint last; uint32_t last_ms, last_sequence; uint8_t seen, good; } NavFixGuard;
 extern OrientationData orientation_data;
 void Orientation_Publish(const OrientationData *data);
 int Nav_PointValid(NavPoint p);
