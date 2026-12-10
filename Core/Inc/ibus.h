@@ -1,6 +1,7 @@
 #ifndef IBUS_H
 #define IBUS_H
 #include "main.h"
+#include "rc_mapping.h"
 #define IBUS_CHANNEL_COUNT 10
 #define IBUS_TIMEOUT_MS 100U
 /* Provisional acceptance window for this project; not a radio-link detector. */
@@ -21,6 +22,8 @@ extern volatile uint32_t ibus_last_frame_ms;
 extern volatile uint8_t ibus_link_alive;
 HAL_StatusTypeDef IBUS_Init(void);
 void IBUS_Process(void);
+/* Foreground-only: channel values and provenance from the same decoded frame. */
+void IBUS_GetSnapshot(RcFrame *frame);
 uint8_t IBUS_ControlValid(void);
 void IBUS_SetFailsafeChannel(uint8_t channel,uint16_t value,uint16_t tolerance);
 void IBUS_RxComplete(void);

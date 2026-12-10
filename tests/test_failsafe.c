@@ -76,6 +76,43 @@ static void stopped_mission_stays_stopped(void) {
     Mission_Update(&a.mission,&g,&o,&a.settings,1,0,160,.02f);
     assert(a.mission.state==MISSION_STOPPED && a.mission.reason==AP_NO_ORIENTATION && a.mission.motor==0);
 }
+static void mixed_fault_permutations(void) {
+    for(unsigned anchored=0;anchored<2;++anchored) {
+        for(unsigned loss=0;loss<3;++loss) for(unsigned recovery=0;recovery<3;++recovery) {
+            Autopilot a; start_mission(&a,0);
+            GPS_Data g=gps_at(0); NavPoint here=Nav_Project(origin,10,0);
+            g.latitude_e7=here.lat_e7; g.longitude_e7=here.lon_e7;
+            OrientationData o=orientation_at(0);
+            a.settings.home_anchor_enabled=(float)anchored;
+            if(anchored) {
+                a.mission.state=MISSION_ANCHOR; a.mission.target=origin;
+                a.mission.point=0; a.mission.anchor_moving=1;
+            }
+            ActuatorState out={0}; RcState rc={.mode=RC_GO};
+            for(uint32_t t=20;t<=100;t+=20) {
+                g.rmc_ms=g.gga_ms=t; g.valid=1; o=orientation_at(t);
+                if(t==40 || (t==20 && loss!=1) || (t==60 && recovery==1)) g.valid=0;
+                if(t==40 || (t==20 && loss!=0) || (t==60 && recovery==0)) o.heading_valid=0;
+                Autopilot_Update(&a,&out,&actuator_config,&rc,channels,0,&g,&o,t);
+                if(t>=40) {
+                    assert(a.mission.state==MISSION_STOPPED && a.mission.reason==AP_NO_ORIENTATION);
+                    assert(!a.mission.gps_lost && out.motor_us==1500 && out.rudder_us==1500);
+                    assert(a.failsafe_flags==(AP_FAILSAFE_RC|AP_FAILSAFE_ORIENTATION));
+                }
+            }
+            /* A fresh, explicit valid command clears the latched stop. */
+            assert(Mission_Start(&a.mission,&a.waypoints,1,0,&g,&o,&a.settings,1,100)==AP_OK);
+            Mission_Update(&a.mission,&g,&o,&a.settings,1,0,100,.02f);
+            assert(a.mission.state==MISSION_TRAVEL && a.mission.motor>0);
+            a.mission.state=MISSION_HOME_REACHED;
+            g.valid=0; o.heading_valid=0;
+            Mission_Update(&a.mission,&g,&o,&a.settings,0,0,120,.02f);
+            g.valid=1; o.heading_valid=1;
+            Mission_Update(&a.mission,&g,&o,&a.settings,1,0,140,.02f);
+            assert(a.mission.state==MISSION_HOME_REACHED && a.mission.motor==0);
+        }
+    }
+}
 static void navigation_failures(void) {
     for(unsigned failure=0;failure<4;++failure) {
         Autopilot a; start_mission(&a,100);
@@ -152,7 +189,7 @@ static void settings_failure(void) {
 }
 int main(void) {
     loss_without_mission(); rc_recovery(); stopped_mission_stays_stopped();
-    navigation_failures(); light_priority_and_wrap(); settings_failure();
+    navigation_failures(); mixed_fault_permutations(); light_priority_and_wrap(); settings_failure();
     puts("failsafe: lights, mode recovery, GPS/IMU/timeouts, latched stops, settings, tick wrap PASS");
     return 0;
 }

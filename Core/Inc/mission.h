@@ -18,7 +18,7 @@ typedef struct {
     uint32_t phase_ms, leg_ms, arrive_ms, event_count;
     uint8_t event; /* 1 point reached, 2 Home reached */
     float motor, rudder, distance_m, cross_track_m, desired_deg;
-    uint32_t progress_ms, progress_fix_ms;
+    uint32_t progress_ms, progress_fix_sequence;
     float progress_distance_m;
     uint8_t progress_seen;
     HeadingController controller;

@@ -1,6 +1,45 @@
 #include <assert.h>
 #include <stdio.h>
 #include "actuators.h"
+
+static void frame_neutral(void) {
+ ActuatorState out={0}; RcState rc={.mode=RC_MANUAL,.confirmed_mode=RC_MANUAL};
+ RcFrame f={.channels={1500,1500,1000,1500,1500,1000,1500,1500,1000,1000},.valid=1};
+ for(unsigned t=0;t<=140;t+=10) {
+  ++f.sequence; f.received_ms=t;
+  RC_UpdateFrame(&rc,&rc_config,&f,t);
+  Actuators_UpdateFrame(&out,&actuator_config,&rc,f.channels,1,t);
+ }
+ assert(!out.armed);
+ for(unsigned t=141;t<=159;++t) {
+  RC_UpdateFrame(&rc,&rc_config,&f,t);
+  Actuators_UpdateFrame(&out,&actuator_config,&rc,f.channels,1,t);
+  assert(!out.armed); /* Cached neutral cannot finish the 150 ms hold. */
+ }
+ ++f.sequence; f.received_ms=160;
+ RC_UpdateFrame(&rc,&rc_config,&f,160);
+ Actuators_UpdateFrame(&out,&actuator_config,&rc,f.channels,1,160);
+ assert(out.armed);
+ /* Cached neutral endpoints remain neutral; freshness gates only unlatching. */
+ for(unsigned end=0;end<2;++end) {
+  f.channels[1]=end?1520:1480;
+  ++f.sequence; f.received_ms=161+end*2;
+  RC_UpdateFrame(&rc,&rc_config,&f,f.received_ms);
+  Actuators_UpdateFrame(&out,&actuator_config,&rc,f.channels,1,f.received_ms);
+  assert(out.motor_us==1500);
+  RC_UpdateFrame(&rc,&rc_config,&f,f.received_ms+1);
+  Actuators_UpdateFrame(&out,&actuator_config,&rc,f.channels,1,f.received_ms+1);
+  assert(!rc.frame_fresh && out.motor_us==1500);
+ }
+ f.channels[1]=1500;
+ f.channels[2]=1800; ++f.sequence; f.received_ms=170;
+ RC_UpdateFrame(&rc,&rc_config,&f,170);
+ Actuators_UpdateFrame(&out,&actuator_config,&rc,f.channels,1,170);
+ assert(out.motor_us==1900);
+ RC_UpdateFrame(&rc,&rc_config,&f,270);
+ Actuators_UpdateFrame(&out,&actuator_config,&rc,f.channels,1,270);
+ assert(!out.armed && out.motor_us==1500);
+}
 int main(void) {
  ActuatorState s={0}; ActuatorConfig c=actuator_config;
  uint16_t ch[10]={1500,1500,1000,1500,1500,1000,1000,1000,1000,1000};
@@ -50,5 +89,6 @@ int main(void) {
   Actuators_Update(&s,&c,RC_MANUAL,ch,1,2000);
   assert(s.motor_us==1500 && !s.armed);
  }
+ frame_neutral();
  puts("actuators: passed");
 }

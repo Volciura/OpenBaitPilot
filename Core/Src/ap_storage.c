@@ -41,8 +41,10 @@ int AP_RecordDecode(const uint8_t *b,size_t n,AP_Settings *c,WaypointStore *w,ui
     for(size_t i=0;i<count;++i) {
         uint32_t bits=get32(b+pos); memcpy((char *)&decoded_settings+ap_parameters[i].offset,&bits,4); pos+=4;
     }
+    uint8_t repaired=AP_SettingsRepairLegacy(&decoded_settings);
     if(!AP_SettingsValid(&decoded_settings)) return 0;
     Waypoints_Init(&decoded_points); decoded_points.revision=get32(b+16);
+    decoded_points.settings_repaired=repaired;
     for(unsigned l=0;l<AP_LAKES;++l) {
         decoded_points.lakes[l].used=b[pos++]; if(decoded_points.lakes[l].used>1) return 0;
         for(unsigned p=0;p<AP_POINTS;++p) {
@@ -71,9 +73,13 @@ int AP_StorageSave(const AP_Storage *io,const AP_Settings *c,const WaypointStore
     uint32_t next=*gen+1;
     size_t n=AP_RecordEncode(record,sizeof(record),c,w,next);
     if(!n) return 0;
-    uint32_t crc=AP_Crc32(record,n);
+    /* CRC over a record including its appended CRC has a fixed residue for
+       every valid record. Compare the expected payload CRC and identity, so
+       an old but internally valid slot cannot acknowledge this write. */
+    uint32_t crc=AP_Crc32(record,n-4), revision=w->revision;
     if(!io->write(io->context,next&1,record,n)) return 0;
     size_t actual=io->read(io->context,next&1,record,sizeof(record));
-    if(actual!=n || AP_Crc32(record,n)!=crc) return 0;
+    if(actual!=n || get32(record+8)!=next || get32(record+16)!=revision ||
+       get32(record+n-4)!=crc || AP_Crc32(record,n-4)!=crc) return 0;
     *gen=next; return 1;
 }

@@ -24,6 +24,20 @@ static size_t encode(const uint8_t *in,size_t n,uint8_t *out) {
     }
     out[code_at]=(uint8_t)code; out[w++]=0; return w;
 }
+static int replace_session(BridgeProtocol *p,uint32_t session,uint32_t now) {
+    unsigned free_slot=BRIDGE_CLOSED_SESSIONS;
+    for(unsigned i=0;i<BRIDGE_CLOSED_SESSIONS;++i) {
+        BridgeClosedSession *old=&p->closed[i];
+        if(old->session && (uint32_t)(now-old->closed_ms)>BRIDGE_COMMAND_MAX_AGE_MS) old->session=0;
+        if(old->session==session) return 0;
+        if(!old->session && free_slot==BRIDGE_CLOSED_SESSIONS) free_slot=i;
+    }
+    if(p->session) {
+        if(free_slot==BRIDGE_CLOSED_SESSIONS) return 0;
+        p->closed[free_slot]=(BridgeClosedSession){p->session,now};
+    }
+    p->session=session; p->last_seq=0; p->cached_length=0; return 1;
+}
 size_t BridgeProtocol_Feed(BridgeProtocol *p,uint8_t byte,Autopilot *a,
     const GPS_Data *g,const OrientationData *o,uint32_t now,uint8_t *reply) {
     if(p->length && (uint32_t)(now-p->last_byte_ms)>100) { p->length=0; p->dropping=1; ++p->errors; }
@@ -45,10 +59,10 @@ size_t BridgeProtocol_Feed(BridgeProtocol *p,uint8_t byte,Autopilot *a,
     }
     int accept=0; AP_Result result=AP_OK; size_t extra=0;
     if(type==1 && payload==0 && session!=0 && seq==1 && session!=p->session) {
-        p->session=session; p->last_seq=0; p->cached_length=0; accept=1;
+        accept=replace_session(p,session,now);
     } else if(session && session==p->session && (int32_t)(seq-p->last_seq)>0 && type!=1) accept=1;
     if(!accept) result=AP_BAD_COMMAND;
-    else if((type==3 || type==6 || type==7) && (uint32_t)(now-stamp)>2000) result=AP_TIMEOUT;
+    else if((type==3 || type==6 || type==7) && (uint32_t)(now-stamp)>BRIDGE_COMMAND_MAX_AGE_MS) result=AP_TIMEOUT;
     else switch(type) {
     case 1:
         w32(response+18,AP_SETTINGS_VERSION); w16(response+22,(uint16_t)ap_parameter_count);
@@ -96,7 +110,8 @@ size_t BridgeProtocol_Feed(BridgeProtocol *p,uint8_t byte,Autopilot *a,
         if(payload!=1 || data[0]>=AP_POINTS) { result=AP_BAD_COMMAND; break; }
         {
             if(!a->waypoints.selected || a->waypoints.active>=AP_LAKES) { result=AP_NO_POINT; break; }
-            const Waypoint *point=&a->waypoints.lakes[a->waypoints.active].points[data[0]];
+            const Lake *lake=a->waypoints.candidate?&a->waypoints.draft:&a->waypoints.lakes[a->waypoints.active];
+            const Waypoint *point=&lake->points[data[0]];
             /* Lake is read-only metadata: the app never selects the lake. */
             response[18]=a->waypoints.active; response[19]=data[0]; response[20]=point->valid; response[21]=point->side;
             w32(response+22,(uint32_t)point->position.lat_e7); w32(response+26,(uint32_t)point->position.lon_e7); extra=12;

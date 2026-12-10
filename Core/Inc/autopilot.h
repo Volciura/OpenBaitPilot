@@ -18,6 +18,21 @@ typedef enum {
     AP_FAILSAFE_POWER = 1U << 7
 } AP_Failsafe;
 #define AP_TRACE_CAPACITY 64U
+typedef enum {
+    AP_POINT_SAVE_NONE, AP_POINT_SAVE_ACCEPTED, AP_POINT_SAVE_STORED,
+    AP_POINT_SAVE_ERROR, AP_POINT_SAVE_DRAFT
+} AP_PointSaveState;
+typedef enum {
+    AP_TRIP_NONE, AP_TRIP_GOTO, AP_TRIP_DELIVERY, AP_TRIP_RETURN,
+    AP_TRIP_SCAN, AP_TRIP_ANCHOR
+} AP_TripType;
+/* RAM diagnostics only. Existing STATUS/TRACE and transmitter bytes stay fixed. */
+typedef struct {
+    uint32_t command_sequence, command_ms;
+    AP_Result command_result;
+    uint8_t selected_point, target_point, target_active, trip_type;
+    uint8_t command_type, command_point;
+} AP_CommandStatus;
 typedef struct {
     uint32_t sequence, timestamp_ms;
     int32_t latitude_e7, longitude_e7;
@@ -40,6 +55,11 @@ typedef struct {
     AP_Storage storage;
     PowerSafety power_safety;
     AP_Trace trace;
+    AP_CommandStatus command_status;
+    uint32_t point_save_sequence, point_stored_sequence, point_storage_error_sequence, point_stored_count;
+    uint8_t point_save_state;
+    uint16_t last_rc_channels[14];
+    uint8_t last_rc_channels_valid;
     uint32_t last_control_ms, command_seen, result_count, event_count, storage_generation;
     AP_Result result, storage_result;
     uint8_t initialized, gps_ok, rc_ok, mode, event, marker_on;

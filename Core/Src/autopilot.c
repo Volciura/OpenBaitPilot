@@ -13,8 +13,19 @@ const AP_TraceRecord *Autopilot_TraceRead(const Autopilot *a,uint32_t sequence) 
 static uint16_t age_ms(uint32_t now,uint32_t stamp) {
     uint32_t age=now-stamp; return age>65535?65535:(uint16_t)age;
 }
+static void command_target(Autopilot *a) {
+    AP_CommandStatus *d=&a->command_status;
+    const Mission *m=&a->mission;
+    d->target_point=m->point;
+    d->target_active=m->session && m->state!=MISSION_IDLE &&
+        m->state!=MISSION_STOPPED && m->state!=MISSION_COMPLETE && m->state!=MISSION_HOME_REACHED;
+    d->trip_type=!d->target_active?AP_TRIP_NONE:a->scan.active?AP_TRIP_SCAN:
+        m->state==MISSION_ANCHOR?AP_TRIP_ANCHOR:m->state==MISSION_RETURN?AP_TRIP_RETURN:
+        m->delivery?AP_TRIP_DELIVERY:AP_TRIP_GOTO;
+}
 static void finish_update(Autopilot *a,const ActuatorState *out,const RcState *rc,
     uint8_t rc_ok,const GPS_Data *g,const OrientationData *o,uint32_t now) {
+    command_target(a);
     Autopilot_UpdateIndicators(a,rc,rc_ok,now);
     const AP_TraceRecord *last=Autopilot_TraceRead(a,0);
     uint8_t orientation_ok=Nav_OrientationValid(o,&a->settings,now);
@@ -59,7 +70,7 @@ void Autopilot_UpdateIndicators(Autopilot *a,const RcState *rc,uint8_t rc_ok,uin
         case AP_TIMEOUT: flags|=AP_FAILSAFE_TIMEOUT; break;
         case AP_BAD_SETTINGS: flags|=AP_FAILSAFE_SETTINGS; break;
         case AP_NO_HOME: flags|=AP_FAILSAFE_HOME; break;
-        case AP_CROSS_TRACK: case AP_NO_PROGRESS: case AP_GEOFENCE:
+        case AP_CROSS_TRACK: case AP_NO_PROGRESS: case AP_GEOFENCE: case AP_TOO_FAR:
             flags|=AP_FAILSAFE_NAVIGATION; break;
         case AP_BATTERY_LOW: case AP_BATTERY_CRITICAL: case AP_OVERCURRENT: case AP_NO_POWER:
             flags|=AP_FAILSAFE_POWER; break;
@@ -75,13 +86,28 @@ void Autopilot_UpdateIndicators(Autopilot *a,const RcState *rc,uint8_t rc_ok,uin
 AP_Result Autopilot_ApplySettings(Autopilot *a,const AP_Settings *s) {
     if(!a->initialized || !a->rc_ok || a->mode!=RC_SAVE || a->mission.session) return AP_BAD_MODE;
     if(!AP_SettingsValid(s)) return AP_BAD_SETTINGS;
+    if(a->last_rc_channels_valid &&
+       (s->ibus_fs_channel!=a->settings.ibus_fs_channel || s->ibus_fs_value!=a->settings.ibus_fs_value ||
+        s->ibus_fs_tolerance!=a->settings.ibus_fs_tolerance) &&
+       AP_SettingsFailsafeMatches(s,a->last_rc_channels,a->last_rc_channels_valid)) return AP_BAD_SETTINGS;
     a->settings=*s; memset(&a->course_hold,0,sizeof(a->course_hold)); a->pending_save=1; return AP_OK;
 }
 int Autopilot_Flush(Autopilot *a) {
     if(a->mode!=RC_SAVE || !a->rc_ok || a->mission.session) return 0;
     if(!a->pending_save && !a->waypoints.dirty) return 1;
     if(!AP_StorageSave(&a->storage,&a->settings,&a->waypoints,&a->storage_generation)) {
-        a->storage_result=AP_STORAGE_UNAVAILABLE; return 0;
+        a->storage_result=AP_STORAGE_UNAVAILABLE;
+        if(a->point_save_sequence && a->point_save_state!=AP_POINT_SAVE_DRAFT &&
+           a->point_save_sequence!=a->point_stored_sequence) {
+            a->point_storage_error_sequence=a->point_save_sequence;
+            a->point_save_state=AP_POINT_SAVE_ERROR;
+        }
+        return 0;
+    }
+    if(a->point_save_sequence && a->point_save_state!=AP_POINT_SAVE_DRAFT &&
+       a->point_save_sequence!=a->point_stored_sequence) {
+        a->point_stored_sequence=a->point_save_sequence;
+        ++a->point_stored_count; a->point_save_state=AP_POINT_SAVE_STORED;
     }
     a->storage_result=AP_OK; a->pending_save=a->waypoints.dirty=0; return 1;
 }
@@ -100,11 +126,19 @@ void Autopilot_Update(Autopilot *a,ActuatorState *out,const ActuatorConfig *limi
     const OrientationData *o,uint32_t now) {
     if(!a->initialized) Autopilot_Init(a,0,now);
     a->rc_ok=rc_ok; a->mode=rc->mode;
+    a->command_status.selected_point=rc->selected_point;
+    a->last_rc_channels_valid=rc_ok?10:0;
+    if(rc_ok) {
+        if(rc->frame_tracked && rc->frame_seen) {
+            memcpy(a->last_rc_channels,rc->sampled_channels,sizeof(a->last_rc_channels));
+            a->last_rc_channels_valid=14;
+        } else memcpy(a->last_rc_channels,ch,10*sizeof(*ch));
+    }
     if(!rc_ok) a->rc_recovering=a->mission.session;
     else if(rc->mode!=RC_INVALID || rc->candidate_mode!=RC_GO) a->rc_recovering=0;
     a->settings_ok=AP_SettingsValid(&a->settings);
     if(!a->settings_ok) {
-        Actuators_Update(out,limits,rc->mode,ch,rc_ok,now);
+        Actuators_UpdateFrame(out,limits,rc,ch,rc_ok,now);
         Mission_Cancel(&a->mission); a->scan.active=0;
         memset(&a->course_hold,0,sizeof(a->course_hold)); a->result=AP_BAD_SETTINGS;
         a->gps_ok=0;
@@ -122,7 +156,7 @@ void Autopilot_Update(Autopilot *a,ActuatorState *out,const ActuatorConfig *limi
     const Waypoint *home=Waypoints_Get(&a->waypoints,0);
     a->home_distance_m=a->gps_ok && home?Nav_Distance(Nav_Position(g),home->position):0;
     /* Manual engine arbitration remains in Actuators_Update, including CH3 latch. */
-    Actuators_Update(out,limits,rc->mode,ch,rc_ok,now);
+    Actuators_UpdateFrame(out,limits,rc,ch,rc_ok,now);
     /* Power is advisory only: no motor, mission, arming or mode intervention. */
     PowerSafety_Update(&a->power_safety,&a->settings,now);
     if(a->close_hopper) { out->hopper_us=(uint16_t)a->settings.hopper_closed_us; a->close_hopper=0; }
@@ -143,17 +177,29 @@ void Autopilot_Update(Autopilot *a,ActuatorState *out,const ActuatorConfig *limi
     }
     if(a->command_seen!=rc->command_count) {
         a->command_seen=rc->command_count; ++a->result_count;
+        a->command_status.command_sequence=rc->command_count;
+        a->command_status.command_ms=now;
+        a->command_status.command_type=rc->last_command;
+        a->command_status.command_point=rc->command_point;
         a->result=AP_BAD_MODE;
         if(rc_ok && rc->mode==RC_SAVE && (rc->last_command==1 || rc->last_command==2)) {
             a->result=!a->gps_ok?AP_NO_GPS:Waypoints_Save(&a->waypoints,rc->command_point,Nav_Position(g),
                 rc->last_command==1?APPROACH_RIGHT:APPROACH_LEFT)?AP_OK:AP_BAD_COMMAND;
-            if(a->result==AP_OK) { a->event=1; ++a->event_count; a->pending_save=1; }
+            if(a->result==AP_OK) {
+                /* Legacy SENS event still means acceptance; durable status has
+                   its own operation identity and is set by verified storage. */
+                a->event=1; ++a->event_count;
+                if(!++a->point_save_sequence) ++a->point_save_sequence;
+                a->point_save_state=a->waypoints.candidate?AP_POINT_SAVE_DRAFT:AP_POINT_SAVE_ACCEPTED;
+                if(a->waypoints.dirty) a->pending_save=1;
+            }
         } else if(rc_ok && rc->mode==RC_GO && (rc->last_command==3 || rc->last_command==4)) {
             uint8_t was_dumping=a->mission.hopper_valid;
             a->result=Mission_Start(&a->mission,&a->waypoints,rc->command_point,rc->last_command==3,g,o,&a->settings,a->gps_ok,now);
             if(a->result==AP_OK) a->scan.active=0;
             if(a->result==AP_OK && was_dumping) out->hopper_us=(uint16_t)a->settings.hopper_closed_us;
         }
+        a->command_status.command_result=a->result;
     }
     uint32_t elapsed=now-a->last_control_ms;
     /* Safety and human override run every foreground iteration, not only at 50 Hz. */
@@ -182,7 +228,10 @@ void Autopilot_Update(Autopilot *a,ActuatorState *out,const ActuatorConfig *limi
                 else {
                     Waypoint target={a->scan.route[a->scan.index],1,APPROACH_STRAIGHT};
                     a->result=Mission_StartTarget(&a->mission,&target,home,255,0,g,o,&mission_settings,a->gps_ok,now);
-                    if(a->result!=AP_OK) a->scan.active=0;
+                    if(a->result!=AP_OK) {
+                        a->scan.active=0;
+                        Mission_Stop(&a->mission,a->result);
+                    }
                 }
             }
         }
@@ -209,11 +258,29 @@ AP_Result Autopilot_StartScan(Autopilot *a,const NavPoint corners[4],const GPS_D
     for(unsigned i=0;i<4;++i) if(!Nav_PointValid(corners[i]) ||
         Nav_Distance(Nav_Position(g),corners[i])>a->settings.max_mission_distance_m ||
         Nav_Distance(home->position,corners[i])>a->settings.max_mission_distance_m) return AP_TOO_FAR;
-    if(!Scan_Build(&a->scan,corners,a->settings.scan_spacing_m,a->settings.max_mission_distance_m)) return AP_BAD_COMMAND;
+    /* Foreground-only, non-reentrant staging: 128 points do not belong on the
+       MCU's small stack. No live mission/plan/hopper changes before acceptance. */
+    static ScanPlan candidate;
+    if(!Scan_Build(&candidate,corners,a->settings.scan_spacing_m,a->settings.max_mission_distance_m)) return AP_BAD_COMMAND;
+    Mission trial={0};
+    GPS_Data position=*g;
+    for(unsigned i=0;i<candidate.count;++i) {
+        Waypoint target={candidate.route[i],1,APPROACH_STRAIGHT};
+        AP_Result result=Mission_StartTarget(&trial,&target,home,255,0,&position,o,&a->settings,1,now);
+        if(result!=AP_OK) return result;
+        position.latitude_e7=target.position.lat_e7;
+        position.longitude_e7=target.position.lon_e7;
+    }
+    Waypoint first={candidate.route[0],1,APPROACH_STRAIGHT};
+    AP_Result result=Mission_StartTarget(&trial,&first,home,255,0,g,o,&a->settings,1,now);
+    if(result!=AP_OK) return result;
     if(a->mission.hopper_valid) a->close_hopper=1;
-    Waypoint target={a->scan.route[0],1,APPROACH_STRAIGHT};
-    AP_Result result=Mission_StartTarget(&a->mission,&target,home,255,0,g,o,&a->settings,1,now);
-    if(result!=AP_OK) a->scan.active=0;
-    return result;
+    /* Preserve the event counter across the transactional replacement. */
+    trial.event_count=a->mission.event_count;
+    a->mission=trial; a->scan=candidate;
+    command_target(a);
+    return AP_OK;
 }
-void Autopilot_StopScan(Autopilot *a) { if(a->scan.active) { a->scan.active=0; Mission_Cancel(&a->mission); } }
+void Autopilot_StopScan(Autopilot *a) {
+    if(a->scan.active) { a->scan.active=0; Mission_Cancel(&a->mission); command_target(a); }
+}

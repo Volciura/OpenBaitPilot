@@ -24,13 +24,32 @@ int FlashJournal_Init(FlashJournal *j,const FlashPort *port,Autopilot *a) {
 }
 static void fail(FlashJournal *j,Autopilot *a) {
     j->phase=FLASH_FAILED; a->storage_result=AP_STORAGE_UNAVAILABLE;
+    if(j->point_save_sequence) {
+        a->point_storage_error_sequence=j->point_save_sequence;
+        if(a->point_save_sequence==j->point_save_sequence) a->point_save_state=AP_POINT_SAVE_ERROR;
+    }
+}
+int FlashJournal_Retry(FlashJournal *j) {
+    if(!j->ready || j->phase!=FLASH_FAILED || j->port.busy()!=0) return 0;
+    j->phase=FLASH_IDLE; return 1;
 }
 void FlashJournal_Process(FlashJournal *j,Autopilot *a,uint32_t now) {
-    if(!j->ready || j->phase==FLASH_FAILED) return;
+    if(!j->ready || j->phase==FLASH_FAILED) {
+        /* New RAM saves still need their own error while storage is blocked.
+           Keep a failed journal latched until an explicit retry. */
+        if(a->point_save_state==AP_POINT_SAVE_ACCEPTED) {
+            a->storage_result=AP_STORAGE_UNAVAILABLE;
+            a->point_storage_error_sequence=a->point_save_sequence;
+            a->point_save_state=AP_POINT_SAVE_ERROR;
+        }
+        return;
+    }
     if(j->phase==FLASH_IDLE) {
         if(a->mode!=RC_SAVE || !a->rc_ok || (!a->pending_save && !a->waypoints.dirty)) return;
         j->generation=a->storage_generation+1; j->address=(j->generation&1)?AP_FLASH_SLOT1:AP_FLASH_SLOT0;
         j->settings_snapshot=a->settings; j->points_revision=a->waypoints.revision;
+        j->point_save_sequence=(a->point_save_state==AP_POINT_SAVE_ACCEPTED ||
+            a->point_save_state==AP_POINT_SAVE_ERROR)?a->point_save_sequence:0;
         j->length=AP_RecordEncode(j->buffer,sizeof(j->buffer),&a->settings,&a->waypoints,j->generation);
         if(!j->length || !j->port.erase(j->address)) { fail(j,a); return; }
         j->started_ms=now; j->offset=0; j->phase=FLASH_ERASING; return;
@@ -55,6 +74,10 @@ void FlashJournal_Process(FlashJournal *j,Autopilot *a,uint32_t now) {
         j->offset+=count;
         if(j->offset==j->length) {
             a->storage_generation=j->generation; a->storage_result=AP_OK;
+            if(j->point_save_sequence && a->point_stored_sequence!=j->point_save_sequence) {
+                a->point_stored_sequence=j->point_save_sequence; ++a->point_stored_count;
+                if(a->point_save_sequence==j->point_save_sequence) a->point_save_state=AP_POINT_SAVE_STORED;
+            }
             if(a->waypoints.revision==j->points_revision) a->waypoints.dirty=0;
             if(a->waypoints.revision==j->points_revision && !memcmp(&a->settings,&j->settings_snapshot,sizeof(a->settings))) a->pending_save=0;
             j->phase=FLASH_IDLE;

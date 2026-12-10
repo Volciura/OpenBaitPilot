@@ -140,25 +140,25 @@ int main(void)
         IBUS_SetFailsafeChannel((uint8_t)autopilot.settings.ibus_fs_channel,
             (uint16_t)autopilot.settings.ibus_fs_value,(uint16_t)autopilot.settings.ibus_fs_tolerance);
     IBUS_Process();
-    uint16_t channels[IBUS_CHANNEL_COUNT];
-    for (unsigned i = 0; i < IBUS_CHANNEL_COUNT; ++i)
-        channels[i] = ibus_channels[i];
-    RC_Update(&rc_state, &rc_config, channels,
-              IBUS_ControlValid(), HAL_GetTick());
+    RcFrame radio_frame;
+    IBUS_GetSnapshot(&radio_frame);
+    const uint16_t *channels=radio_frame.channels;
+    RC_UpdateFrame(&rc_state, &rc_config, &radio_frame, HAL_GetTick());
     Sensors_Process();
     Autopilot_PublishPower(&autopilot,&autopilot_state.power,HAL_GetTick());
     OrientationEmulator_Process(&bno086_emulator, HAL_GetTick());
     if (!bench_simulator_enabled && !bno086_emulator.enabled) BNO086_Process();
     BenchSimulator_Process(&autopilot, HAL_GetTick());
     if (!bench_simulator_enabled) Autopilot_Update(&autopilot, &actuator_state, &actuator_config, &rc_state, channels,
-                     IBUS_ControlValid(), &autopilot_state.gps,
+                     rc_state.frame_valid, &autopilot_state.gps,
                      &orientation_data, HAL_GetTick());
     if (bench_simulator_enabled) {
         Autopilot_UpdateIndicators(&autopilot, &rc_state,
-                                  IBUS_ControlValid(), HAL_GetTick());
+                                  rc_state.frame_valid, HAL_GetTick());
         ActuatorState parked = actuator_state;
         parked.motor_us = actuator_config.center_us;
         parked.rudder_us = actuator_config.center_us;
+        parked.hopper_us = 0; /* Never replay an old servo position on the bench. */
         ActuatorPWM_Write(&parked);
     } else ActuatorPWM_Write(&actuator_state);
     HAL_GPIO_WritePin(Headlight_GPIO_Port, Headlight_Pin, rc_state.headlight_on ? GPIO_PIN_SET : GPIO_PIN_RESET);

@@ -35,6 +35,7 @@ float Nav_Guidance(NavPoint origin,float track,NavPoint p,const AP_Settings *c,f
 int Nav_GpsValid(const GPS_Data *g,const AP_Settings *c,uint32_t now) {
     return g->valid && g->fix_quality && Nav_PointValid(Nav_Position(g)) &&
         (uint32_t)(now-g->rmc_ms)<=c->gps_max_age_ms && (uint32_t)(now-g->gga_ms)<=c->gps_max_age_ms &&
+        (uint32_t)(now-GPS_FixTime(g))<=c->gps_max_age_ms &&
         g->satellites>=c->min_satellites && isfinite(g->hdop) && g->hdop>0 && g->hdop<=c->max_hdop &&
         g->motion_valid && isfinite(g->speed_mps) && g->speed_mps>=0 && g->speed_mps<=c->max_speed_mps;
 }
@@ -45,12 +46,12 @@ int Nav_OrientationValid(const OrientationData *o,const AP_Settings *c,uint32_t 
 }
 int Nav_CheckFix(NavFixGuard *s,const GPS_Data *g,const AP_Settings *c,uint32_t now) {
     if(!Nav_GpsValid(g,c,now)) { s->good=0; return 0; }
-    if(s->seen && s->last_ms==g->rmc_ms) return s->good;
+    if(s->seen && s->last_sequence==GPS_FixSequence(g)) return s->good;
     NavPoint p=Nav_Position(g);
-    float dt=(uint32_t)(g->rmc_ms-s->last_ms)*.001f;
+    float dt=(uint32_t)(GPS_FixTime(g)-s->last_ms)*.001f;
     int good=!s->seen || (dt<=c->gps_max_age_ms*.001f && Nav_Distance(s->last,p)<=c->gps_jump_margin_m+c->max_speed_mps*dt);
     /* Rebase rejected fixes, but never accept the same rejected fix next loop. */
-    s->last=p; s->last_ms=g->rmc_ms; s->seen=1; s->good=good;
+    s->last=p; s->last_ms=GPS_FixTime(g); s->last_sequence=GPS_FixSequence(g); s->seen=1; s->good=good;
     return good;
 }
 float Nav_Heading(const OrientationData *o,const AP_Settings *c) { return Nav_Wrap360(o->heading_deg+c->heading_offset_deg+c->declination_deg); }

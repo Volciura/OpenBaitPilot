@@ -60,9 +60,9 @@ static int arrived(Mission *s,const GPS_Data *g,const AP_Settings *c,uint32_t no
     if((s->delivery && s->state==MISSION_TRAVEL) || s->point==255) return 1;
     /* Other arrivals require elapsed GPS measurement time, not repeated use
        of the same fix while the foreground loop advances. */
-    if(!s->arrive_timing) { s->arrive_timing=1; s->arrive_ms=g->rmc_ms; }
+    if(!s->arrive_timing) { s->arrive_timing=1; s->arrive_ms=GPS_FixTime(g); }
     (void)now;
-    return (uint32_t)(g->rmc_ms-s->arrive_ms)>=c->arrival_stable_ms;
+    return (uint32_t)(GPS_FixTime(g)-s->arrive_ms)>=c->arrival_stable_ms;
 }
 static void completed(Mission *s,uint8_t rc,uint32_t now) {
     neutral(s); s->phase_ms=now;
@@ -78,6 +78,9 @@ void Mission_Update(Mission *s,const GPS_Data *g,const OrientationData *o,
        A later GPS outage must not clear an IMU/timeout/Home stop, or a GPS
        stop already acknowledged while RC was present. A new Go is required. */
     if(s->state==MISSION_STOPPED && !s->gps_lost) return;
+    /* Observe IMU loss even while GPS is unavailable. Otherwise the GPS early
+       return hides the non-recoverable fault and a later fix restarts RTL. */
+    if(!Nav_OrientationValid(o,c,now)) { Mission_Stop(s,AP_NO_ORIENTATION); return; }
     if(!gps_ok || !Nav_GpsValid(g,c,now)) {
         s->arrive_timing=0; s->hopper_valid=0;
         Mission_Stop(s,AP_NO_GPS); s->gps_lost=1; return;
@@ -89,7 +92,6 @@ void Mission_Update(Mission *s,const GPS_Data *g,const OrientationData *o,
         else { Mission_Stop(s,AP_NO_GPS); return; } /* Require an explicit new Go. */
     }
     if(s->state==MISSION_STOPPED) return;
-    if(!Nav_OrientationValid(o,c,now)) { Mission_Stop(s,AP_NO_ORIENTATION); return; }
     if(dt<=0 || dt>.1f) { Mission_Stop(s,AP_TIMEOUT); return; }
     if(!s->home_valid || Nav_Distance(here,s->home)>c->max_mission_distance_m) {
         Mission_Stop(s,s->home_valid?AP_GEOFENCE:AP_NO_HOME); return;
@@ -160,9 +162,9 @@ void Mission_Update(Mission *s,const GPS_Data *g,const OrientationData *o,
     if(fabsf(s->cross_track_m)>c->mission_cross_track_m) { Mission_Stop(s,AP_CROSS_TRACK); return; }
     if(!s->progress_seen) {
         s->progress_seen=1; s->progress_distance_m=s->distance_m;
-        s->progress_ms=now; s->progress_fix_ms=g->rmc_ms;
-    } else if(s->progress_fix_ms!=g->rmc_ms) {
-        s->progress_fix_ms=g->rmc_ms;
+        s->progress_ms=now; s->progress_fix_sequence=GPS_FixSequence(g);
+    } else if(s->progress_fix_sequence!=GPS_FixSequence(g)) {
+        s->progress_fix_sequence=GPS_FixSequence(g);
         if(s->distance_m<=s->progress_distance_m-c->progress_min_m) {
             s->progress_distance_m=s->distance_m; s->progress_ms=now;
         }

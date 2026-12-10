@@ -9,6 +9,12 @@ static void feed(GPS_Parser *p,const char *body,uint32_t ms) {
     char line[256]; snprintf(line,sizeof line,"$%s*%02X\r\n",body,sum);
     for(const char *s=line;*s;++s) GPS_Feed(p,(uint8_t)*s,ms);
 }
+static void feed_at(GPS_Parser *p,const char *body,const char *utc,uint32_t ms) {
+    const char *comma=strchr(body,','); assert(comma);
+    const char *rest=strchr(comma+1,','); assert(rest);
+    char line[256]; snprintf(line,sizeof line,"%.*s,%s%s",(int)(comma-body),body,utc,rest);
+    feed(p,line,ms);
+}
 static const char *rmc="GNRMC,123519,A,4807.038,N,01131.000,E,22.4,84.4,230394,,,A";
 static const char *gga="GNGGA,123519,4807.038,N,01131.000,E,1,08,0.9,545.4,M,46.9,M,,";
 int main(void) {
@@ -17,21 +23,24 @@ int main(void) {
     assert(p.data.latitude_e7==481173000 && p.data.longitude_e7==115166667);
     assert(fabs(p.data.speed_mps-11.52356)<0.001 && fabs(p.data.hdop-0.9)<0.001);
     GPS_Refresh(&p,2600); assert(!p.data.valid && !p.data.motion_valid && !p.data.satellites);
-    feed(&p,rmc,2700); assert(!p.data.valid); feed(&p,gga,2700); assert(p.data.valid && p.data.motion_valid);
-    feed(&p,"GPRMC,123519,V,,,,,,,230394,,,N",2800); assert(!p.data.valid);
-    feed(&p,rmc,2900); assert(p.data.valid);
-    feed(&p,"GPGGA,123519,,,,,0,00,99.99,,,,,,",3000); assert(!p.data.valid);
-    feed(&p,gga,3100); feed(&p,"GPRMC,123519,A,4807.038,S,01131.000,W,0,,230394,,,A",3100);
+    feed(&p,rmc,2700); assert(!p.data.valid); feed(&p,gga,2700); assert(!p.data.valid);
+    assert(p.data.rmc_ms==100 && p.data.gga_ms==100 && p.data.fix_sequence==1);
+    feed_at(&p,rmc,"123520",2710); feed_at(&p,gga,"123520",2710);
+    assert(p.data.valid && p.data.motion_valid);
+    feed(&p,"GPRMC,123521,V,,,,,,,230394,,,N",2800); assert(!p.data.valid);
+    feed_at(&p,rmc,"123522",2900); feed_at(&p,gga,"123522",2900); assert(p.data.valid);
+    feed(&p,"GPGGA,123523,,,,,0,00,99.99,,,,,,",3000); assert(!p.data.valid);
+    feed_at(&p,gga,"123524",3100); feed(&p,"GPRMC,123524,A,4807.038,S,01131.000,W,0,,230394,,,A",3100);
     assert(p.data.valid && p.data.latitude_e7==-481173000 && p.data.longitude_e7==-115166667 && !p.data.course_valid);
     uint32_t errors=p.parse_errors;
-    feed(&p,"GPRMC,123519,A,4867.038,N,01131.000,E,22.4,84.4,230394,,,A",3200);
+    feed(&p,"GPRMC,123525,A,4867.038,N,01131.000,E,22.4,84.4,230394,,,A",3200);
     assert(p.parse_errors==errors+1 && p.data.rmc_ms==3100);
     const char *bad="$GPRMC,bad*ZZ\n";
     for(const char *c=bad;*c;++c) GPS_Feed(&p,*c,3200);
     assert(p.checksum_errors==1);
     GPS_Feed(&p,'$',3300); for(int i=0;i<200;++i) GPS_Feed(&p,'x',3300);
-    assert(p.overflows==1); feed(&p,rmc,3400); assert(p.data.valid);
-    GPS_Discard(&p); assert(!p.data.valid); feed(&p,gga,UINT32_MAX-100); feed(&p,rmc,UINT32_MAX-100);
+    assert(p.overflows==1); feed_at(&p,rmc,"123525",3400); feed_at(&p,gga,"123525",3400); assert(p.data.valid);
+    GPS_Discard(&p); assert(!p.data.valid); feed_at(&p,gga,"123526",UINT32_MAX-100); feed_at(&p,rmc,"123526",UINT32_MAX-100);
     GPS_Refresh(&p,100); assert(p.data.valid); GPS_Refresh(&p,3000); assert(!p.data.valid);
     PowerMonitor m={0}; Power_Config c=power_config; c.filter_tau_ms=0;
     Power_Update(&m,&c,1474,1022,100);

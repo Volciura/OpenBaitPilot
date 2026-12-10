@@ -14,6 +14,10 @@ typedef struct {
 } ActuatorState;
 extern ActuatorConfig actuator_config;
 extern ActuatorState actuator_state;
+/* Hardware entry: neutral confirmation only advances on fresh RC samples. */
+void Actuators_UpdateFrame(ActuatorState *, const ActuatorConfig *, const RcState *,
+                           const uint16_t *, uint8_t valid, uint32_t now);
+/* Synthetic sample-only entry: each invocation represents a new sample. */
 void Actuators_Update(ActuatorState *, const ActuatorConfig *, RcMode,
                       const uint16_t *, uint8_t valid, uint32_t now);
 void ActuatorPWM_Init(void);
