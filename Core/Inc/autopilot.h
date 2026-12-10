@@ -1,0 +1,69 @@
+#ifndef AUTOPILOT_H
+#define AUTOPILOT_H
+#include "actuators.h"
+#include "smart_course_hold.h"
+#include "mission.h"
+#include "ap_storage.h"
+#include "scan_planner.h"
+#include "power_safety.h"
+typedef enum {
+    AP_FAILSAFE_NONE = 0,
+    AP_FAILSAFE_RC = 1U << 0,
+    AP_FAILSAFE_GPS = 1U << 1,
+    AP_FAILSAFE_ORIENTATION = 1U << 2,
+    AP_FAILSAFE_TIMEOUT = 1U << 3,
+    AP_FAILSAFE_SETTINGS = 1U << 4,
+    AP_FAILSAFE_HOME = 1U << 5,
+    AP_FAILSAFE_NAVIGATION = 1U << 6,
+    AP_FAILSAFE_POWER = 1U << 7
+} AP_Failsafe;
+#define AP_TRACE_CAPACITY 64U
+typedef struct {
+    uint32_t sequence, timestamp_ms;
+    int32_t latitude_e7, longitude_e7;
+    float speed_mps, heading_deg, desired_deg, cross_track_m, distance_m;
+    uint16_t motor_us, rudder_us, hopper_us, gps_age_ms, imu_age_ms;
+    uint8_t mode, rc_ok, gps_ok, mission_state, mission_reason, failsafe_flags, power_flags, orientation_ok;
+} AP_TraceRecord;
+typedef struct {
+    AP_TraceRecord records[AP_TRACE_CAPACITY];
+    uint32_t sequence;
+    uint16_t next, count;
+} AP_Trace;
+typedef struct {
+    AP_Settings settings;
+    WaypointStore waypoints;
+    SmartCourseHold course_hold;
+    Mission mission;
+    ScanPlan scan;
+    NavFixGuard fix_guard;
+    AP_Storage storage;
+    PowerSafety power_safety;
+    AP_Trace trace;
+    uint32_t last_control_ms, command_seen, result_count, event_count, storage_generation;
+    AP_Result result, storage_result;
+    uint8_t initialized, gps_ok, rc_ok, mode, event, marker_on;
+    uint8_t pending_save, close_hopper;
+    uint8_t settings_ok, rc_recovering, failsafe_flags;
+    uint32_t failsafe_since_ms;
+    float home_distance_m;
+} Autopilot;
+extern Autopilot autopilot;
+void Autopilot_PublishPower(Autopilot *a,const Power_Data *power,uint32_t now);
+/* Read-only RAM history; sequence=0 selects newest. Reset clears history. */
+const AP_TraceRecord *Autopilot_TraceRead(const Autopilot *a,uint32_t sequence);
+void Autopilot_Init(Autopilot *a,const AP_Storage *storage,uint32_t now);
+void Autopilot_Update(Autopilot *a,ActuatorState *out,const ActuatorConfig *limits,
+    const RcState *rc,const uint16_t channels[10],uint8_t rc_ok,const GPS_Data *gps,
+    const OrientationData *orientation,uint32_t now);
+/* Failsafe overrides mission confirmation and the saved manual light setting.
+   Also called by the parked bench simulator, which skips control updates. */
+void Autopilot_UpdateIndicators(Autopilot *a,const RcState *rc,uint8_t rc_ok,uint32_t now);
+/* Android calls this with a complete validated transaction; only stopped Save.
+   Persistence status is reported separately; RAM success is not durable success. */
+AP_Result Autopilot_ApplySettings(Autopilot *a,const AP_Settings *settings);
+AP_Result Autopilot_StartScan(Autopilot *a,const NavPoint corners[4],const GPS_Data *gps,
+    const OrientationData *orientation,uint32_t now);
+void Autopilot_StopScan(Autopilot *a);
+int Autopilot_Flush(Autopilot *a);
+#endif

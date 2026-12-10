@@ -1,0 +1,7 @@
+# CubeIDE imports this user-owned fragment after its generated source lists.
+# Support an existing Debug makefile before IDE regeneration, without duplicates.
+AP_MODULES := ap_settings flash_journal w25q16 orientation_emulator bridge_uart bridge_protocol navigation smart_course_hold waypoints mission scan_planner ap_storage autopilot power_safety loop_guard safety_watchdog bno086 bno086_protocol
+AP_EXTRA_OBJS := $(filter-out $(OBJS),$(addprefix ./Core/Src/,$(addsuffix .o,$(AP_MODULES))))
+OBJS += $(AP_EXTRA_OBJS)
+USER_OBJS += $(AP_EXTRA_OBJS)
+-include $(AP_EXTRA_OBJS:.o=.d)

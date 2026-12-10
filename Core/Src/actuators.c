@@ -1,0 +1,49 @@
+#include "actuators.h"
+ActuatorConfig actuator_config = {1500,20,1000,2000,2000,1000,2000,1000,2000,150};
+ActuatorState actuator_state;
+static unsigned distance(uint16_t a,uint16_t b) { return a>b?a-b:b-a; }
+void Actuators_Update(ActuatorState *s,const ActuatorConfig *c,RcMode mode,
+                      const uint16_t *ch,uint8_t valid,uint32_t now) {
+    s->motor_us=c->center_us;
+    s->rudder_us=c->center_us;
+    if (!valid || mode!=RC_MANUAL) {
+        s->manual=s->armed=s->timing=0;
+        s->ch2_blocked=1;
+        /* Hold the last commanded hopper position; no unsolicited dump. */
+        return;
+    }
+    if (!s->manual) {
+        s->manual=1; s->armed=s->timing=0;
+        s->ch2_blocked=1;
+        s->vrb_anchor=ch[5]; s->swd_anchor=ch[9]; s->hopper_source=0;
+    }
+    s->rudder_us=distance(ch[0],c->center_us)<=c->tolerance?c->center_us:ch[0];
+    /* Require both throttle controls at rest after boot/mode change/RC loss. */
+    if (!s->armed) {
+        if (distance(ch[1],c->center_us)<=c->tolerance &&
+            distance(ch[2],c->ch3_min)<=c->tolerance) {
+            if (!s->timing) { s->timing=1; s->neutral_since=now; }
+            if ((uint32_t)(now-s->neutral_since)>=c->neutral_ms) s->armed=1;
+        } else s->timing=0;
+    }
+    if(s->armed) {
+        if(distance(ch[2],c->ch3_min)>c->tolerance) {
+            /* Ignore CH2, including neutral, until CH3 has been released. */
+            s->ch2_blocked=1;
+            if(ch[2]>c->ch3_min+c->tolerance && c->ch3_max>c->ch3_min && c->forward_us>=c->center_us) {
+                uint16_t v=ch[2]>c->ch3_max?c->ch3_max:ch[2];
+                s->motor_us=c->center_us+(uint32_t)(v-c->ch3_min)*(c->forward_us-c->center_us)/(c->ch3_max-c->ch3_min);
+            }
+        } else if(distance(ch[1],c->center_us)<=c->tolerance) {
+            s->ch2_blocked=0;
+        } else if(!s->ch2_blocked) {
+            s->motor_us=ch[1];
+        }
+    }
+    unsigned vrb=distance(ch[5],s->vrb_anchor)>c->tolerance;
+    unsigned swd=distance(ch[9],s->swd_anchor)>c->tolerance;
+    if(swd) { s->swd_anchor=ch[9]; s->hopper_source=2; }
+    if(vrb) { s->vrb_anchor=ch[5]; s->hopper_source=1; }
+    if(s->hopper_source==1) s->hopper_us=ch[5];
+    else if(s->hopper_source==2) s->hopper_us=ch[9];
+}
