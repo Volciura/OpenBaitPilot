@@ -34,7 +34,9 @@ int FlashJournal_Retry(FlashJournal *j) {
     j->phase=FLASH_IDLE; return 1;
 }
 void FlashJournal_Process(FlashJournal *j,Autopilot *a,uint32_t now) {
-    if(!j->ready) {
+    if(!j->ready || j->phase==FLASH_FAILED) {
+        /* New RAM saves still need their own error while storage is blocked.
+           Keep a failed journal latched until an explicit retry. */
         if(a->point_save_state==AP_POINT_SAVE_ACCEPTED) {
             a->storage_result=AP_STORAGE_UNAVAILABLE;
             a->point_storage_error_sequence=a->point_save_sequence;
@@ -42,7 +44,6 @@ void FlashJournal_Process(FlashJournal *j,Autopilot *a,uint32_t now) {
         }
         return;
     }
-    if(j->phase==FLASH_FAILED) return;
     if(j->phase==FLASH_IDLE) {
         if(a->mode!=RC_SAVE || !a->rc_ok || (!a->pending_save && !a->waypoints.dirty)) return;
         j->generation=a->storage_generation+1; j->address=(j->generation&1)?AP_FLASH_SLOT1:AP_FLASH_SLOT0;

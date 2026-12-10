@@ -138,6 +138,43 @@ static void test_point_acknowledgments(void) {
     assert(a.point_save_state==AP_POINT_SAVE_ERROR && a.point_stored_count==5);
     j.ready=1; run(&a,&j); assert(a.point_stored_count==6);
 }
+static void test_new_save_after_latched_failure(void) {
+    memset(memory,255,sizeof(memory)); failures=fail_read=fail_erase=fail_program=0;
+    Autopilot a; FlashJournal j; init(&a,&j);
+    accept_point(&a,0,100);
+    fail_erase=1; FlashJournal_Process(&j,&a,110);
+    assert(j.phase==FLASH_FAILED && a.point_save_state==AP_POINT_SAVE_ERROR);
+    assert(a.point_storage_error_sequence==a.point_save_sequence);
+    uint32_t failed_sequence=a.point_save_sequence;
+    uint32_t generation=a.storage_generation;
+    int erases=erase_count;
+    fail_erase=0; /* Hardware recovery alone must not retry the journal. */
+    for(unsigned point=1;point<=2;++point) {
+        uint32_t now=200+point*200;
+        accept_point(&a,(uint8_t)point,now);
+        assert(a.point_save_state==AP_POINT_SAVE_ACCEPTED);
+        assert(a.point_save_sequence!=failed_sequence);
+        for(unsigned t=now+2;t<now+100;++t) FlashJournal_Process(&j,&a,t);
+        assert(j.phase==FLASH_FAILED && a.point_save_state==AP_POINT_SAVE_ERROR);
+        assert(a.point_storage_error_sequence==a.point_save_sequence);
+        assert(a.pending_save && a.waypoints.dirty && !a.point_stored_count);
+        assert(a.storage_generation==generation && erase_count==erases);
+        failed_sequence=a.point_save_sequence;
+    }
+    uint32_t events=a.event_count;
+    assert(FlashJournal_Retry(&j)); run(&a,&j);
+    assert(a.point_save_state==AP_POINT_SAVE_STORED);
+    assert(a.point_stored_sequence==failed_sequence && a.point_stored_count==1);
+    assert(a.storage_generation==generation+1 && erase_count==erases+1);
+    run(&a,&j);
+    assert(a.point_stored_count==1 && a.event_count==events && erase_count==erases+1);
+    Autopilot restored; FlashJournal reboot; init(&restored,&reboot);
+    Waypoints_SelectNearest(&restored.waypoints,lake_base,500);
+    for(unsigned point=0;point<=2;++point) {
+        const Waypoint *stored=Waypoints_Get(&restored.waypoints,(uint8_t)point);
+        assert(stored && stored->position.lat_e7==lake_base.lat_e7 && stored->position.lon_e7==lake_base.lon_e7);
+    }
+}
 static void record_word(uint8_t *p,uint32_t v) { for(unsigned i=0;i<4;++i) p[i]=(uint8_t)(v>>(8*i)); }
 static void record_float(uint8_t *p,float v) { uint32_t bits; memcpy(&bits,&v,4); record_word(p,bits); }
 static void test_legacy_setting_repairs(void) {
@@ -247,6 +284,7 @@ int main(void) {
     e.freeze=1; OrientationEmulator_Process(&e,500); assert(orientation_data.timestamp_ms==100);
     AP_Settings c; AP_SettingsDefault(&c); assert(!Nav_OrientationValid(&orientation_data,&c,500));
     e.enabled=0; OrientationEmulator_Process(&e,520); assert(!orientation_data.heading_valid);
-    test_lake_selection(); test_point_acknowledgments(); test_legacy_setting_repairs(); test_stale_synchronous_readback();
+    test_lake_selection(); test_point_acknowledgments(); test_new_save_after_latched_failure();
+    test_legacy_setting_repairs(); test_stale_synchronous_readback();
     puts("W25Q16 journal: reboot at every stage, concurrent edits, mode guard, I/O failure, BNO emulator PASS");
 }

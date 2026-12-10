@@ -1,10 +1,10 @@
 #ifndef BNO086_H
 #define BNO086_H
 #include "bno086_protocol.h"
-/* Enable only after replacing GY-91; both devices must not own I2C1 together.
+/* BNO086 is the selected provider; GY-91 is not initialized in this mode.
    BNO086 supports zero-length polling, BNO085 is not interchangeable here. */
 #ifndef OBP_USE_BNO086
-#define OBP_USE_BNO086 0
+#define OBP_USE_BNO086 1
 #endif
 #ifndef OBP_BNO086_ADDRESS
 #define OBP_BNO086_ADDRESS 0x4a

@@ -30,7 +30,7 @@ $CC $FLAGS tests/test_safety.c Core/Src/loop_guard.c Core/Src/autopilot.c Core/S
 "$BUILD_DIR/safety"
 $CC $FLAGS tests/test_bno086.c Core/Src/bno086_protocol.c Core/Src/navigation.c Core/Src/ap_settings.c -lm -o "$BUILD_DIR/bno086"
 "$BUILD_DIR/bno086"
-$CC -Itests/bno_stubs $FLAGS -DOBP_USE_BNO086=1 tests/test_bno086_transport.c Core/Src/bno086.c Core/Src/bno086_protocol.c Core/Src/navigation.c Core/Src/ap_settings.c -lm -o "$BUILD_DIR/bno086_transport"
+$CC -Itests/bno_stubs $FLAGS tests/test_bno086_transport.c Core/Src/bno086.c Core/Src/bno086_protocol.c Core/Src/navigation.c Core/Src/ap_settings.c -lm -o "$BUILD_DIR/bno086_transport"
 "$BUILD_DIR/bno086_transport"
 $CC $FLAGS tests/test_audit_core.c Core/Src/autopilot.c Core/Src/power_safety.c Core/Src/ap_settings.c Core/Src/ap_storage.c Core/Src/waypoints.c Core/Src/navigation.c Core/Src/smart_course_hold.c Core/Src/mission.c Core/Src/scan_planner.c Core/Src/actuators.c -lm -o "$BUILD_DIR/audit_core"
 "$BUILD_DIR/audit_core"
