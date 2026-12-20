@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
+<title>OpenBaitPilot Rev B | Остальные цепи и питание</title>
+<rect x="0" y="0" width="297" height="210" fill="#FFFFFF" stroke="none" stroke-width="0.25"/>
+<rect x="12" y="10" width="2.5" height="15" fill="#006A65" stroke="none" stroke-width="0.25"/>
+<text x="18" y="13" text-anchor="start" font-family="Courier New, monospace" font-weight="700" font-size="3.4500" fill="#006A65">OPENBAITPILOT    /    TAIFUN 2025     +     REV B</text>
+<text x="18" y="23.3" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="6.8000" fill="#122C42">Остальные цепи и питание</text>
+<text x="285" y="13.3" text-anchor="end" font-family="Arial, sans-serif" font-weight="700" font-size="3.4500" fill="#A33A26">ПРОТОТИП    /    REV B</text>
+<text x="285" y="23" text-anchor="end" font-family="Arial, sans-serif" font-weight="400" font-size="3.6000" fill="#455D6D">Сопоставление выводов   /   требования к разводке</text>
+<line x1="12" y1="29" x2="285" y2="29" stroke="#122C42" stroke-width="0.45"/>
+<line x1="12" y1="37" x2="145" y2="37" stroke="#122C42" stroke-width="0.46"/>
+<text x="12" y="42.2" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="3.5000" fill="#122C42">Базовая периферия STM32</text>
+<rect x="12" y="47" width="133" height="7.9" fill="#122C42" stroke="none" stroke-width="0.25"/>
+<text x="14.4" y="52.25" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="2.8600" fill="#FFFFFF">НАЗНАЧЕНИЕ</text>
+<text x="51.4" y="52.25" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="2.8600" fill="#FFFFFF">ВЫВОД</text>
+<text x="86.4" y="52.25" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="2.8600" fill="#FFFFFF">РЕЖИМ</text>
+<rect x="12" y="54.9" width="133" height="7.7" fill="#F1F6F8" stroke="none" stroke-width="0.25"/>
+<text x="14.4" y="59.8108" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="3.1200" fill="#195AA2">GPS TXD</text>
+<text x="51.4" y="59.8108" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1200" fill="#122C42">PB6</text>
+<text x="86.4" y="59.8108" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1200" fill="#122C42">USART1 single wire, приём</text>
+<text x="14.4" y="67.5108" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="3.1200" fill="#195AA2">GPS RXD</text>
+<text x="51.4" y="67.5108" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1200" fill="#122C42">PB7</text>
+<text x="86.4" y="67.5108" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1200" fill="#122C42">Резерв, вход Hi-Z</text>
+<rect x="12" y="70.3" width="133" height="7.7" fill="#F1F6F8" stroke="none" stroke-width="0.25"/>
+<text x="14.4" y="75.21079999999999" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="3.1200" fill="#195AA2">i-BUS SERVO</text>
+<text x="51.4" y="75.21079999999999" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1200" fill="#122C42">PA3</text>
+<text x="86.4" y="75.21079999999999" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1200" fill="#122C42">USART2 RX, PA2 без нагрузки</text>
+<text x="14.4" y="82.9108" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="3.1200" fill="#195AA2">i-BUS SENS</text>
+<text x="51.4" y="82.9108" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1200" fill="#122C42">PB10</text>
+<text x="86.4" y="82.9108" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1200" fill="#122C42">USART3, полудуплекс</text>
+<rect x="12" y="85.7" width="133" height="7.7" fill="#F1F6F8" stroke="none" stroke-width="0.25"/>
+<text x="14.4" y="90.6108" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="3.1200" fill="#195AA2">BNO086</text>
+<text x="51.4" y="90.6108" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1200" fill="#122C42">PB8 / PB9</text>
+<text x="86.4" y="90.6108" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1200" fill="#122C42">I2C1 SCL / SDA, один IMU</text>
+<text x="14.4" y="98.3108" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="3.1200" fill="#195AA2">Напряжение</text>
+<text x="51.4" y="98.3108" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1200" fill="#122C42">PC0</text>
+<text x="86.4" y="98.3108" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1200" fill="#122C42">ADC1 IN10 вместо PA0</text>
+<rect x="12" y="101.1" width="133" height="7.7" fill="#F1F6F8" stroke="none" stroke-width="0.25"/>
+<text x="14.4" y="106.01079999999999" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="3.1200" fill="#195AA2">Ток</text>
+<text x="51.4" y="106.01079999999999" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1200" fill="#122C42">PA4</text>
+<text x="86.4" y="106.01079999999999" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1200" fill="#122C42">ADC1 IN4</text>
+<text x="14.4" y="113.71079999999999" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="3.1200" fill="#195AA2">ESC</text>
+<text x="51.4" y="113.71079999999999" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1200" fill="#122C42">PA6</text>
+<text x="86.4" y="113.71079999999999" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1200" fill="#122C42">TIM3 CH1</text>
+<rect x="12" y="116.5" width="133" height="7.7" fill="#F1F6F8" stroke="none" stroke-width="0.25"/>
+<text x="14.4" y="121.4108" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="3.1200" fill="#195AA2">Руль</text>
+<text x="51.4" y="121.4108" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1200" fill="#122C42">PA7</text>
+<text x="86.4" y="121.4108" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1200" fill="#122C42">TIM3 CH2</text>
+<text x="14.4" y="129.11079999999998" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="3.1200" fill="#195AA2">Бункер</text>
+<text x="51.4" y="129.11079999999998" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1200" fill="#122C42">PB0</text>
+<text x="86.4" y="129.11079999999998" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1200" fill="#122C42">TIM3 CH3</text>
+<rect x="12" y="131.9" width="133" height="7.7" fill="#F1F6F8" stroke="none" stroke-width="0.25"/>
+<text x="14.4" y="136.8108" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="3.1200" fill="#195AA2">Фара</text>
+<text x="51.4" y="136.8108" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1200" fill="#122C42">PE9</text>
+<text x="86.4" y="136.8108" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1200" fill="#122C42">Управление ключом фары</text>
+<text x="14.4" y="144.5108" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="3.1200" fill="#195AA2">Габариты</text>
+<text x="51.4" y="144.5108" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1200" fill="#122C42">PE10</text>
+<text x="86.4" y="144.5108" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1200" fill="#122C42">Ключ габаритов вместо PC7</text>
+<rect x="12" y="147.3" width="133" height="7.7" fill="#F1F6F8" stroke="none" stroke-width="0.25"/>
+<text x="14.4" y="152.2108" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="3.1200" fill="#195AA2">Отладка</text>
+<text x="51.4" y="152.2108" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1200" fill="#122C42">PA13 / PA14</text>
+<text x="86.4" y="152.2108" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1200" fill="#122C42">SWDIO / SWCLK</text>
+<text x="14.4" y="159.9108" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="3.1200" fill="#195AA2">USB</text>
+<text x="51.4" y="159.9108" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1200" fill="#122C42">PA11 / PA12</text>
+<text x="86.4" y="159.9108" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1200" fill="#122C42">DM / DP DevEBox</text>
+<line x1="12" y1="162.7" x2="145" y2="162.7" stroke="#99ACB3" stroke-width="0.25"/>
+<text x="12" y="170" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1100" fill="#994211">PA0 оставить кнопке WK_UP. PA1 исключён. PC0 требует новой настройки ADC.</text>
+<text x="12" y="175" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1100" fill="#994211">Один разъём IMU. Оси BNO086 направить X к носу, Y влево, Z вверх.</text>
+<text x="12" y="180" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1100" fill="#994211">Перед установкой U1 нужна прошивка для Rev B. Старая может повредить UART.</text>
+<line x1="155" y1="37" x2="285" y2="37" stroke="#994211" stroke-width="0.46"/>
+<text x="155" y="42.2" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="3.5000" fill="#994211">Разделение ветвей питания</text>
+<rect x="155" y="48.0" width="31.5" height="12.3" fill="#FEF0DC" stroke="none" stroke-width="0.25"/>
+<text x="170.75" y="55.4" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="3.2000" fill="#994211">J1   /   SYS</text>
+<text x="190" y="52.7" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.0800" fill="#455D6D">Система 5 В, GPS, руль, приёмник и габариты.</text>
+<text x="190" y="57.45" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.0800" fill="#455D6D">U1 через JP1. На BNO086 подать 3,3 В через R8.</text>
+<rect x="155" y="63.05" width="31.5" height="12.3" fill="#FEF0DC" stroke="none" stroke-width="0.25"/>
+<text x="170.75" y="70.45" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="3.2000" fill="#994211">ESP32-C3</text>
+<text x="190" y="67.75" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.0800" fill="#455D6D">Pro Mini питается от SYS через JP2. Шины 3,3 В U1</text>
+<text x="190" y="72.5" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.0800" fill="#455D6D">и U2 разделены. Для USB снять модуль с носителя.</text>
+<rect x="155" y="78.1" width="31.5" height="12.3" fill="#FEF0DC" stroke="none" stroke-width="0.25"/>
+<text x="170.75" y="85.5" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="3.2000" fill="#994211">ESP32-S3</text>
+<text x="190" y="82.8" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.0800" fill="#455D6D">5 В SYS на P1.21 через съёмную перемычку JP3.</text>
+<text x="190" y="87.55" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.0800" fill="#455D6D">Для USB снять модуль, исключить подпитку по GPIO.</text>
+<rect x="155" y="93.15" width="31.5" height="12.3" fill="#FEF0DC" stroke="none" stroke-width="0.25"/>
+<text x="170.75" y="100.55000000000001" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="3.2000" fill="#994211">LiDAR</text>
+<text x="190" y="97.85000000000001" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.0800" fill="#455D6D">J16 без питания. Датчику нужен внешний источник.</text>
+<text x="190" y="102.60000000000001" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.0800" fill="#455D6D">Уровни 3,3 В. Подключать TX к RX и RX к TX.</text>
+<rect x="155" y="108.2" width="31.5" height="12.3" fill="#FEF0DC" stroke="none" stroke-width="0.25"/>
+<text x="170.75" y="115.60000000000001" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="3.2000" fill="#994211">J2   /   UBEC</text>
+<text x="190" y="112.9" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.0800" fill="#455D6D">Только бункер через J4.5. У руля J4.2 от J1.</text>
+<text x="190" y="117.65" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.0800" fill="#455D6D">Общая земля. J4.8 и J4.11 оставить свободными.</text>
+<rect x="155" y="123.25" width="31.5" height="12.3" fill="#FEF0DC" stroke="none" stroke-width="0.25"/>
+<text x="170.75" y="130.65" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="3.2000" fill="#994211">Свет</text>
+<text x="190" y="127.95" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.0800" fill="#455D6D">J3 питает фару J7 от 3S. Габариты J8 от J1.</text>
+<text x="190" y="132.7" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.0800" fill="#455D6D">Минусы J7 и J8 идут через ключи Q1 и Q2.</text>
+<rect x="155" y="138.3" width="31.5" height="12.3" fill="#FEF0DC" stroke="none" stroke-width="0.25"/>
+<text x="170.75" y="145.70000000000002" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="3.2000" fill="#994211">Измерения</text>
+<text x="190" y="143.0" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.0800" fill="#455D6D">Подключить VOLTAGE, CURRENT и GND. Выход</text>
+<text x="190" y="147.75" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.0800" fill="#455D6D">питания Power Module к логике не подключать.</text>
+<line x1="155" y1="158" x2="285" y2="158" stroke="#A33A26" stroke-width="0.46"/>
+<text x="155" y="163.2" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="3.5000" fill="#A33A26">Перед включением</text>
+<text x="155" y="169.0" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1400" fill="#455D6D">Проверить просадки питания, отсутствие подпитки через GPIO, токи и нагрев.</text>
+<text x="155" y="173.95" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1400" fill="#455D6D">Предусмотреть общую сигнальную землю. Силовой ток двигателя кораблика</text>
+<text x="155" y="178.9" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1400" fill="#455D6D">через эту плату не проводить. Проверить серии, шаг и полярность разъёмов.</text>
+<line x1="12" y1="190" x2="285" y2="190" stroke="#122C42" stroke-width="0.38"/>
+<text x="12" y="196" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="3.5000" fill="#006A65">OBP • B / 04</text>
+<text x="47" y="196" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.0500" fill="#455D6D">Изменения относительно v0.5 требуют новой конфигурации STM32. Не включать со старой прошивкой.</text>
+<text x="237" y="196" text-anchor="end" font-family="Courier New, monospace" font-weight="700" font-size="3.0500" fill="#122C42">NTS</text>
+<text x="285" y="196" text-anchor="end" font-family="Arial, sans-serif" font-weight="700" font-size="3.3000" fill="#122C42">ЛИСТ   4  /  4</text>
+</svg>

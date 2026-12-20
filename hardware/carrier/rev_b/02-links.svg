@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
+<title>OpenBaitPilot Rev B | Схема сигнальных соединений</title>
+<rect x="0" y="0" width="297" height="210" fill="#FFFFFF" stroke="none" stroke-width="0.25"/>
+<rect x="12" y="10" width="2.5" height="15" fill="#006A65" stroke="none" stroke-width="0.25"/>
+<text x="18" y="13" text-anchor="start" font-family="Courier New, monospace" font-weight="700" font-size="3.4500" fill="#006A65">OPENBAITPILOT    /    TAIFUN 2025     +     REV B</text>
+<text x="18" y="23.3" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="6.8000" fill="#122C42">Схема сигнальных соединений</text>
+<text x="285" y="13.3" text-anchor="end" font-family="Arial, sans-serif" font-weight="700" font-size="3.4500" fill="#A33A26">ПРОТОТИП    /    REV B</text>
+<text x="285" y="23" text-anchor="end" font-family="Arial, sans-serif" font-weight="400" font-size="3.6000" fill="#455D6D">Плата Rev B   /   отдельный интерфейс для каждого узла</text>
+<line x1="12" y1="29" x2="285" y2="29" stroke="#122C42" stroke-width="0.45"/>
+<rect x="12" y="36" width="58" height="48" fill="#E5F0FC" stroke="#195AA2" stroke-width="0.4"/>
+<rect x="12" y="36" width="58" height="9" fill="#195AA2" stroke="none" stroke-width="0.25"/>
+<text x="41.0" y="42.1" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="3.6500" fill="#FFFFFF">U2   /   ESP32-C3 Pro Mini</text>
+<rect x="106" y="36" width="81" height="89" fill="#F1F6F8" stroke="#122C42" stroke-width="0.4"/>
+<rect x="106" y="36" width="81" height="9" fill="#122C42" stroke="none" stroke-width="0.25"/>
+<text x="146.5" y="42.1" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="3.6500" fill="#FFFFFF">STM32F407VGT6   /   DevEBox</text>
+<rect x="227" y="36" width="58" height="61" fill="#DDF2EB" stroke="#006A65" stroke-width="0.4"/>
+<rect x="227" y="36" width="58" height="9" fill="#006A65" stroke="none" stroke-width="0.25"/>
+<text x="256.0" y="42.1" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="3.6500" fill="#FFFFFF">ESP32-S3   /   N16R8 weld</text>
+<text x="66" y="55" text-anchor="end" font-family="Courier New, monospace" font-weight="700" font-size="3.6000" fill="#195AA2">X2   GPIO4   RX</text>
+<text x="109" y="55" text-anchor="start" font-family="Courier New, monospace" font-weight="700" font-size="3.6000" fill="#122C42">PC6   TX</text>
+<line x1="106" y1="54" x2="70" y2="54" stroke="#195AA2" stroke-width="0.42"/>
+<line x1="70" y1="54" x2="71.49189035521363" y2="54.815023415627145" stroke="#195AA2" stroke-width="0.42"/>
+<line x1="70" y1="54" x2="71.49189035521363" y2="53.184976584372855" stroke="#195AA2" stroke-width="0.42"/>
+<text x="88.0" y="52.7" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="2.7500" fill="#195AA2">C3_RX</text>
+<text x="66" y="65" text-anchor="end" font-family="Courier New, monospace" font-weight="700" font-size="3.6000" fill="#195AA2">X2   GPIO5   TX</text>
+<text x="109" y="65" text-anchor="start" font-family="Courier New, monospace" font-weight="700" font-size="3.6000" fill="#122C42">PC7   RX</text>
+<line x1="70" y1="64" x2="106" y2="64" stroke="#195AA2" stroke-width="0.42"/>
+<line x1="106" y1="64" x2="104.50810964478637" y2="63.184976584372855" stroke="#195AA2" stroke-width="0.42"/>
+<line x1="106" y1="64" x2="104.50810964478637" y2="64.81502341562714" stroke="#195AA2" stroke-width="0.42"/>
+<text x="88.0" y="62.7" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="2.7500" fill="#195AA2">C3_TX</text>
+<text x="41" y="73" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="3.1600" fill="#195AA2">UART1  /  115200 8N1</text>
+<text x="41" y="80" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="3.0000" fill="#195AA2">J15  GPIO20 RX  /  GPIO21 TX</text>
+<text x="109" y="72" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="3.3000" fill="#195AA2">USART6</text>
+<text x="184" y="55.0" text-anchor="end" font-family="Courier New, monospace" font-weight="700" font-size="3.6000" fill="#122C42">PB12</text>
+<line x1="187" y1="54.0" x2="227" y2="54.0" stroke="#006A65" stroke-width="0.42"/>
+<line x1="227" y1="54.0" x2="225.50810964478637" y2="53.184976584372855" stroke="#006A65" stroke-width="0.42"/>
+<line x1="227" y1="54.0" x2="225.50810964478637" y2="54.815023415627145" stroke="#006A65" stroke-width="0.42"/>
+<text x="207.0" y="52.7" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="2.7500" fill="#006A65">CS_N</text>
+<text x="230" y="55.0" text-anchor="start" font-family="Courier New, monospace" font-weight="700" font-size="3.4500" fill="#006A65">GPIO10     P1.16</text>
+<text x="184" y="63.55" text-anchor="end" font-family="Courier New, monospace" font-weight="700" font-size="3.6000" fill="#122C42">PB13</text>
+<line x1="187" y1="62.55" x2="227" y2="62.55" stroke="#006A65" stroke-width="0.42"/>
+<line x1="227" y1="62.55" x2="225.50810964478637" y2="61.73497658437285" stroke="#006A65" stroke-width="0.42"/>
+<line x1="227" y1="62.55" x2="225.50810964478637" y2="63.36502341562714" stroke="#006A65" stroke-width="0.42"/>
+<text x="207.0" y="61.25" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="2.7500" fill="#006A65">SCLK</text>
+<text x="230" y="63.55" text-anchor="start" font-family="Courier New, monospace" font-weight="700" font-size="3.4500" fill="#006A65">GPIO12     P1.18</text>
+<text x="184" y="72.1" text-anchor="end" font-family="Courier New, monospace" font-weight="700" font-size="3.6000" fill="#122C42">PB14</text>
+<line x1="227" y1="71.1" x2="187" y2="71.1" stroke="#006A65" stroke-width="0.42"/>
+<line x1="187" y1="71.1" x2="188.49189035521363" y2="71.91502341562713" stroke="#006A65" stroke-width="0.42"/>
+<line x1="187" y1="71.1" x2="188.49189035521363" y2="70.28497658437284" stroke="#006A65" stroke-width="0.42"/>
+<text x="207.0" y="69.8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="2.7500" fill="#006A65">MISO</text>
+<text x="230" y="72.1" text-anchor="start" font-family="Courier New, monospace" font-weight="700" font-size="3.4500" fill="#006A65">GPIO13     P1.19</text>
+<text x="184" y="80.65" text-anchor="end" font-family="Courier New, monospace" font-weight="700" font-size="3.6000" fill="#122C42">PB15</text>
+<line x1="187" y1="79.65" x2="227" y2="79.65" stroke="#006A65" stroke-width="0.42"/>
+<line x1="227" y1="79.65" x2="225.50810964478637" y2="78.83497658437287" stroke="#006A65" stroke-width="0.42"/>
+<line x1="227" y1="79.65" x2="225.50810964478637" y2="80.46502341562714" stroke="#006A65" stroke-width="0.42"/>
+<text x="207.0" y="78.35000000000001" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="2.7500" fill="#006A65">MOSI</text>
+<text x="230" y="80.65" text-anchor="start" font-family="Courier New, monospace" font-weight="700" font-size="3.4500" fill="#006A65">GPIO11     P1.17</text>
+<text x="184" y="89.2" text-anchor="end" font-family="Courier New, monospace" font-weight="700" font-size="3.6000" fill="#122C42">PD12</text>
+<line x1="227" y1="88.2" x2="187" y2="88.2" stroke="#006A65" stroke-width="0.42"/>
+<line x1="187" y1="88.2" x2="188.49189035521363" y2="89.01502341562714" stroke="#006A65" stroke-width="0.42"/>
+<line x1="187" y1="88.2" x2="188.49189035521363" y2="87.38497658437285" stroke="#006A65" stroke-width="0.42"/>
+<text x="207.0" y="86.9" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="2.7500" fill="#006A65">READY</text>
+<text x="230" y="89.2" text-anchor="start" font-family="Courier New, monospace" font-weight="700" font-size="3.4500" fill="#006A65">GPIO14     P1.20</text>
+<text x="256" y="94" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="2.9500" fill="#006A65">SPI2   /   ведомый</text>
+<text x="184" y="96" text-anchor="end" font-family="Arial, sans-serif" font-weight="700" font-size="3.2000" fill="#006A65">SPI2   /   ведущий</text>
+<line x1="146" y1="48" x2="146" y2="95" stroke="#99ACB3" stroke-width="0.2"/>
+<text x="109" y="83" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="3.3000" fill="#122C42">Карта и Flash</text>
+<text x="109" y="89" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.3000" fill="#122C42">на DevEBox</text>
+<rect x="109" y="100" width="75" height="21" fill="#FFFFFF" stroke="#99ACB3" stroke-width="0.25"/>
+<text x="146.5" y="106" text-anchor="middle" font-family="Courier New, monospace" font-weight="700" font-size="2.8567" fill="#122C42">microSD    PC8  PC9  PC10  PC11  PC12  PD2</text>
+<text x="146.5" y="112" text-anchor="middle" font-family="Courier New, monospace" font-weight="700" font-size="3.0500" fill="#122C42">W25Q16    PA15  PB3  PB4  PB5</text>
+<text x="146.5" y="118" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="2.9300" fill="#455D6D">На несущей плате эти сигналы не разводить</text>
+<rect x="12" y="107" width="58" height="18" fill="#E5F0FC" stroke="#195AA2" stroke-width="0.4"/>
+<rect x="12" y="107" width="58" height="9" fill="#195AA2" stroke="none" stroke-width="0.25"/>
+<text x="41.0" y="113.1" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="3.6500" fill="#FFFFFF">Kogger</text>
+<text x="41" y="122" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="3.0000" fill="#195AA2">J15   /   TX, RX и общая земля</text>
+<line x1="23" y1="84" x2="23" y2="107" stroke="#195AA2" stroke-width="0.42"/>
+<line x1="23" y1="107" x2="23.815023415627145" y2="105.50810964478637" stroke="#195AA2" stroke-width="0.42"/>
+<line x1="23" y1="107" x2="22.184976584372855" y2="105.50810964478637" stroke="#195AA2" stroke-width="0.42"/>
+<line x1="59" y1="107" x2="59" y2="84" stroke="#195AA2" stroke-width="0.42"/>
+<line x1="59" y1="84" x2="58.184976584372855" y2="85.49189035521363" stroke="#195AA2" stroke-width="0.42"/>
+<line x1="59" y1="84" x2="59.815023415627145" y2="85.49189035521363" stroke="#195AA2" stroke-width="0.42"/>
+<text x="41" y="94" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="3.2000" fill="#195AA2">UART0</text>
+<text x="41" y="100" text-anchor="middle" font-family="Courier New, monospace" font-weight="700" font-size="3.1000" fill="#195AA2">921600</text>
+<rect x="227" y="115" width="58" height="18" fill="#DDF2EB" stroke="#006A65" stroke-width="0.4"/>
+<rect x="227" y="115" width="58" height="9" fill="#006A65" stroke="none" stroke-width="0.25"/>
+<text x="256.0" y="121.1" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="3.6500" fill="#FFFFFF">LiDAR   /   разъём</text>
+<text x="256" y="129.7" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="2.9300" fill="#006A65">J16   /   GND   TX17   RX18</text>
+<line x1="234" y1="97" x2="234" y2="115" stroke="#006A65" stroke-width="0.42"/>
+<line x1="234" y1="115" x2="234.81502341562714" y2="113.50810964478637" stroke="#006A65" stroke-width="0.42"/>
+<line x1="234" y1="115" x2="233.18497658437286" y2="113.50810964478637" stroke="#006A65" stroke-width="0.42"/>
+<line x1="278" y1="115" x2="278" y2="97" stroke="#006A65" stroke-width="0.42"/>
+<line x1="278" y1="97" x2="277.18497658437286" y2="98.49189035521363" stroke="#006A65" stroke-width="0.42"/>
+<line x1="278" y1="97" x2="278.81502341562714" y2="98.49189035521363" stroke="#006A65" stroke-width="0.42"/>
+<text x="256" y="104" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="3.0000" fill="#006A65">UART1   /   TX17*   RX18</text>
+<text x="256" y="110" text-anchor="middle" font-family="Arial, sans-serif" font-weight="400" font-size="2.6900" fill="#455D6D">* если датчик принимает</text>
+<line x1="12" y1="141" x2="97" y2="141" stroke="#195AA2" stroke-width="0.46"/>
+<text x="12" y="146.2" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="3.5000" fill="#195AA2">C3 и STM32</text>
+<text x="12" y="152.0" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1400" fill="#455D6D">TX каждого контроллера идёт на RX другого.</text>
+<text x="12" y="156.95" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1400" fill="#455D6D">Логика 3,3 В. Земля общая. Питание через JP2.</text>
+<text x="12" y="161.9" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1400" fill="#455D6D">J15 не подаёт питание на эхолот.</text>
+<text x="12" y="166.85" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1400" fill="#455D6D">PC10 и PC11 от C3 полностью отключены.</text>
+<text x="12" y="171.8" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1400" fill="#455D6D">PC7 больше не управляет габаритами.</text>
+<line x1="106" y1="141" x2="186" y2="141" stroke="#006A65" stroke-width="0.46"/>
+<text x="106" y="146.2" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="3.5000" fill="#006A65">Отдельные линии SPI2</text>
+<text x="106" y="152.0" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1400" fill="#455D6D">Разъём TFT на DevEBox остаётся пустым.</text>
+<text x="106" y="156.95" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1400" fill="#455D6D">Состояние покоя CS_N высокое, READY</text>
+<text x="106" y="161.9" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1400" fill="#455D6D">при отсутствии S3 удерживается в нуле.</text>
+<text x="106" y="166.85" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1400" fill="#455D6D">Шины SPI2 подключены напрямую. Оставить</text>
+<text x="106" y="171.8" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1400" fill="#455D6D">выводы в Hi-Z при отключении питания S3.</text>
+<line x1="195" y1="141" x2="285" y2="141" stroke="#994211" stroke-width="0.46"/>
+<text x="195" y="146.2" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="3.5000" fill="#994211">Интерфейс датчика</text>
+<text x="195" y="152.0" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1400" fill="#455D6D">J16 только для UART 3,3 В. Согласование</text>
+<text x="195" y="156.95" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1400" fill="#455D6D">уровней и питание LiDAR внешние. Пусковой ток</text>
+<text x="195" y="161.9" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1400" fill="#455D6D">проверить отдельно. Сырые сканы идут в S3.</text>
+<text x="195" y="166.85" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1400" fill="#455D6D">Связь S3 со STM32 не зависит от C3. Управление</text>
+<text x="195" y="171.8" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.1400" fill="#455D6D">выходами остаётся за STM32.</text>
+<line x1="12" y1="190" x2="285" y2="190" stroke="#122C42" stroke-width="0.38"/>
+<text x="12" y="196" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="3.5000" fill="#006A65">OBP • B / 02</text>
+<text x="47" y="196" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="3.0500" fill="#455D6D">Функциональная схема. Защита, согласование уровней и питание показаны в требованиях.</text>
+<text x="237" y="196" text-anchor="end" font-family="Courier New, monospace" font-weight="700" font-size="3.0500" fill="#122C42">NTS</text>
+<text x="285" y="196" text-anchor="end" font-family="Arial, sans-serif" font-weight="700" font-size="3.3000" fill="#122C42">ЛИСТ   2  /  4</text>
+</svg>

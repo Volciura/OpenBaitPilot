@@ -1,0 +1,42 @@
+net,stm32,mode,c3,s3,socket,peer,note
+SD_D0,PC8,SDIO_D0 AF12,,,,microSD DAT0,Только внутри DevEBox
+SD_D1,PC9,SDIO_D1 AF12,,,,microSD DAT1,Оставить свободным даже при SDIO 1-bit
+SD_D2,PC10,SDIO_D2 AF12,,,,microSD DAT2,Без UART4 и без дорожек на носителе
+SD_D3,PC11,SDIO_D3 AF12,,,,microSD DAT3/CS,Без UART4 и без дорожек на носителе
+SD_CK,PC12,SDIO_CK AF12,,,,microSD CLK,Только внутри DevEBox
+SD_CMD,PD2,SDIO_CMD AF12,,,,microSD CMD,Только внутри DevEBox
+FLASH_NCS,PA15,GPIO_OUT,,,,W25Q16 CS,Встроенная Flash
+FLASH_SCK,PB3,SPI1_SCK AF5,,,,W25Q16 CLK,Без SWO
+FLASH_MISO,PB4,SPI1_MISO AF5,,,,W25Q16 DO,Встроенная Flash
+FLASH_MOSI,PB5,SPI1_MOSI AF5,,,,W25Q16 DI,Встроенная Flash
+C3_RX,PC6,USART6_TX AF8,GPIO4,,,X2 RX,STM32 в C3
+C3_TX,PC7,USART6_RX AF8,GPIO5,,,X2 TX,C3 в STM32
+ECHO_RX,,UART0_RX,GPIO20,,,J15.3,TX Kogger в C3
+ECHO_TX,,UART0_TX,GPIO21,,,J15.2,C3 в RX Kogger
+S3_NCS,PB12,GPIO_OUT,,GPIO10,P1.16,S3 CS0,Выбор активен низким уровнем
+S3_CLK,PB13,SPI2_SCK AF5,,GPIO12,P1.18,S3 SCLK,STM32 задаёт тактирование
+S3_MISO,PB14,SPI2_MISO AF5,,GPIO13,P1.19,S3 MISO,S3 в STM32
+S3_MOSI,PB15,SPI2_MOSI AF5,,GPIO11,P1.17,S3 MOSI,STM32 в S3
+S3_READY,PD12,GPIO_IN,,GPIO14,P1.20,S3 READY,Вход по умолчанию в нуле при снятом S3
+LIDAR_TX,,UART1_RX,,GPIO18,P1.11,TX датчика,Вход S3 через проверенный интерфейс
+LIDAR_RX,,UART1_TX,,GPIO17,P1.10,RX датчика,Резерв при наличии входа у датчика
+GPS_TX,PB6,USART1_TX AF7 HD RX,,,,GPS TXD,Однопроводный приём на TX STM32
+GPS_RX,PB7,Hi-Z,,,,GPS RXD,Резерв без управления GPS
+IMU_SCL,PB8,I2C1_SCL AF4,,,,BNO086 SCL,Один внешний IMU
+IMU_SDA,PB9,I2C1_SDA AF4,,,,BNO086 SDA,Один внешний IMU
+RC_SERVO,PA3,USART2_RX AF7,,,,J4.15 FlySky SERVO,Питание приёмника от +5V_SYS через J4.14
+RC_TX_RES,PA2,USART2_TX AF7,,,,NC,Без внешней цепи
+RC_SENS,PB10,USART3_TX AF7 HD,,,,J4.12 FlySky SENS,Однопроводная телеметрия. J4.11 NC
+BAT_V,PC0,ADC1_IN10,,,,Power Module VOLTAGE,Красный измерительный сигнал вместо PA0
+BAT_I,PA4,ADC1_IN4,,,,Power Module CURRENT,Жёлтый измерительный сигнал
+MOTOR,PA6,TIM3_CH1 AF2,,,,J4.9 ESC PWM,Сигнал и GND. J4.8 NC
+RUDDER,PA7,TIM3_CH2 AF2,,,,J4.3 Руль PWM,Питание от +5V_SYS через J4.2 от J1
+HOPPER,PB0,TIM3_CH3 AF2,,,,J4.6 Бункер PWM,Питание от +V_BUNKER через J4.5 от J2
+HEADLIGHT,PE9,GPIO_OUT,,,,Q1 фара J7,Управление ключом. Питание от J3
+MARKER,PE10,GPIO_OUT,,,,Q2 габариты J8,Вместо PC7. Питание от J1
+WK_UP,PA0,RESERVED,,,,Кнопка DevEBox,Без внешней цепи
+UNUSABLE,PA1,RESERVED,,,,NC,Не использовать
+SWDIO,PA13,SWD,,,,Отладка,Оставить доступ
+SWCLK,PA14,SWD,,,,Отладка,Оставить доступ
+USB_DM,PA11,USB,,,,USB DevEBox,Резерв
+USB_DP,PA12,USB,,,,USB DevEBox,Резерв

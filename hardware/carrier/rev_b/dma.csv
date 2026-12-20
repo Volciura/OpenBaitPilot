@@ -1,0 +1,9 @@
+request,controller,stream,channel,usage
+USART2_RX,1,5,4,i-BUS SERVO
+SPI2_RX,1,3,0,Резерв S3 MISO
+SPI2_TX,1,4,0,Резерв S3 MOSI
+ADC1,2,0,0,VOLTAGE и CURRENT
+USART6_RX,2,1,5,Приём от C3
+USART1_RX,2,2,4,GPS
+SDIO,2,3,4,microSD по очереди RX или TX
+USART6_TX,2,6,5,Резерв передачи в C3

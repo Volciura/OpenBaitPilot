@@ -1,0 +1,309 @@
+{
+  "model_observed": "ESP32C3 PRO MINI, blue PCB, USB-C, ceramic antenna plus IPEX/U.FL",
+  "user_confirmation": "User supplied purchased-item screenshots dated 2026-12-13; screenshot labels width18mm and length24mm.",
+  "orientation": "TOP / COMPONENT VIEW. USB-C points toward negative Y / page top. Origin is centre of left uppermost header pad (GPIO5). This is NOT the logo-side pinout view.",
+  "geometry": {
+    "pitch_mm": 2.54,
+    "row_centres_mm": 15.24,
+    "pins_per_row": 8,
+    "first_last_span_mm": 17.78,
+    "width_mm_from_user_seller_image": 18,
+    "length_mm_from_user_seller_image": 24,
+    "height_mm_from_hestore": 5,
+    "standard_supermini_body_length_mm": 22.52,
+    "exact_promini_body_outline_offsets_known": false,
+    "socket_relative_geometry_source": "nologo manufacturer dimension drawing and HESTORE own technical product data for PRO MINI",
+    "suggested_reserved_envelope_relative_to_origin_mm": {
+      "min_x": -2.38,
+      "max_x": 17.62,
+      "min_y": -5.0,
+      "max_y": 25.0
+    },
+    "reserved_envelope_note": "20×30mm DESIGN CLEARANCE, not a claimed measured board outline. Reserve extra space for USB shell and IPEX plug/cable.",
+    "fabrication_envelope_relative_to_origin_mm": {
+      "min_x": -1.38,
+      "max_x": 16.62,
+      "min_y": -3.0,
+      "max_y": 21.0,
+      "note": "Nominal18×24mm envelope positioned approximately relative to headers for placement. Not a measured physical outline."
+    }
+  },
+  "pad_numbering": "New footprint convention: 1..8 down left, 9..16 up right. Numbers are design mapping; printed module uses GPIO/power labels.",
+  "pads": [
+    {
+      "pad": 1,
+      "side": "left",
+      "row_from_usb": 1,
+      "signal": "GPIO5",
+      "x_mm": 0.0,
+      "y_mm": 0.0,
+      "nologo_header": "H1",
+      "nologo_header_pin": 1,
+      "logical_pad": "GPIO5"
+    },
+    {
+      "pad": 2,
+      "side": "left",
+      "row_from_usb": 2,
+      "signal": "GPIO6",
+      "x_mm": 0.0,
+      "y_mm": 2.54,
+      "nologo_header": "H1",
+      "nologo_header_pin": 2,
+      "logical_pad": "GPIO6"
+    },
+    {
+      "pad": 3,
+      "side": "left",
+      "row_from_usb": 3,
+      "signal": "GPIO7",
+      "x_mm": 0.0,
+      "y_mm": 5.08,
+      "nologo_header": "H1",
+      "nologo_header_pin": 3,
+      "logical_pad": "GPIO7"
+    },
+    {
+      "pad": 4,
+      "side": "left",
+      "row_from_usb": 4,
+      "signal": "GPIO8",
+      "x_mm": 0.0,
+      "y_mm": 7.62,
+      "nologo_header": "H1",
+      "nologo_header_pin": 4,
+      "logical_pad": "GPIO8"
+    },
+    {
+      "pad": 5,
+      "side": "left",
+      "row_from_usb": 5,
+      "signal": "GPIO9",
+      "x_mm": 0.0,
+      "y_mm": 10.16,
+      "nologo_header": "H1",
+      "nologo_header_pin": 5,
+      "logical_pad": "GPIO9"
+    },
+    {
+      "pad": 6,
+      "side": "left",
+      "row_from_usb": 6,
+      "signal": "GPIO10",
+      "x_mm": 0.0,
+      "y_mm": 12.7,
+      "nologo_header": "H1",
+      "nologo_header_pin": 6,
+      "logical_pad": "GPIO10"
+    },
+    {
+      "pad": 7,
+      "side": "left",
+      "row_from_usb": 7,
+      "signal": "GPIO20",
+      "x_mm": 0.0,
+      "y_mm": 15.24,
+      "nologo_header": "H1",
+      "nologo_header_pin": 7,
+      "logical_pad": "GPIO20"
+    },
+    {
+      "pad": 8,
+      "side": "left",
+      "row_from_usb": 8,
+      "signal": "GPIO21",
+      "x_mm": 0.0,
+      "y_mm": 17.78,
+      "nologo_header": "H1",
+      "nologo_header_pin": 8,
+      "logical_pad": "GPIO21"
+    },
+    {
+      "pad": 16,
+      "side": "right",
+      "row_from_usb": 1,
+      "signal": "5V",
+      "x_mm": 15.24,
+      "y_mm": 0.0,
+      "nologo_header": "H2",
+      "nologo_header_pin": 8,
+      "logical_pad": "5V"
+    },
+    {
+      "pad": 15,
+      "side": "right",
+      "row_from_usb": 2,
+      "signal": "GND",
+      "x_mm": 15.24,
+      "y_mm": 2.54,
+      "nologo_header": "H2",
+      "nologo_header_pin": 7,
+      "logical_pad": "GND"
+    },
+    {
+      "pad": 14,
+      "side": "right",
+      "row_from_usb": 3,
+      "signal": "3V3",
+      "x_mm": 15.24,
+      "y_mm": 5.08,
+      "nologo_header": "H2",
+      "nologo_header_pin": 6,
+      "logical_pad": "3V3"
+    },
+    {
+      "pad": 13,
+      "side": "right",
+      "row_from_usb": 4,
+      "signal": "GPIO4",
+      "x_mm": 15.24,
+      "y_mm": 7.62,
+      "nologo_header": "H2",
+      "nologo_header_pin": 5,
+      "logical_pad": "GPIO4"
+    },
+    {
+      "pad": 12,
+      "side": "right",
+      "row_from_usb": 5,
+      "signal": "GPIO3",
+      "x_mm": 15.24,
+      "y_mm": 10.16,
+      "nologo_header": "H2",
+      "nologo_header_pin": 4,
+      "logical_pad": "GPIO3"
+    },
+    {
+      "pad": 11,
+      "side": "right",
+      "row_from_usb": 6,
+      "signal": "GPIO2",
+      "x_mm": 15.24,
+      "y_mm": 12.7,
+      "nologo_header": "H2",
+      "nologo_header_pin": 3,
+      "logical_pad": "GPIO2"
+    },
+    {
+      "pad": 10,
+      "side": "right",
+      "row_from_usb": 7,
+      "signal": "GPIO1",
+      "x_mm": 15.24,
+      "y_mm": 15.24,
+      "nologo_header": "H2",
+      "nologo_header_pin": 2,
+      "logical_pad": "GPIO1"
+    },
+    {
+      "pad": 9,
+      "side": "right",
+      "row_from_usb": 8,
+      "signal": "GPIO0",
+      "x_mm": 15.24,
+      "y_mm": 17.78,
+      "nologo_header": "H2",
+      "nologo_header_pin": 1,
+      "logical_pad": "GPIO0"
+    }
+  ],
+  "required_connections": {
+    "GPIO4": {
+      "footprint_pad": 13,
+      "role": "RX from STM32 PC10 / UART4_TX"
+    },
+    "GPIO5": {
+      "footprint_pad": 1,
+      "role": "TX to STM32 PC11 / UART4_RX"
+    },
+    "5V": {
+      "footprint_pad": 16,
+      "role": "Switched/removable external regulated5V input"
+    },
+    "GND": {
+      "footprint_pad": 15,
+      "role": "Common ground"
+    },
+    "3V3": {
+      "footprint_pad": 14,
+      "role": "Output of ESP module LDO; do not tie to STM32 3V3; leave NC unless deliberate load design"
+    }
+  },
+  "power": {
+    "module_logic_voltage_v": 3.3,
+    "external_board_input_v": 5.0,
+    "usb_vbus_equals_header_5v_in_nologo_schematic": true,
+    "diode_location": "BAT60J is between VBUS/header5V and VSYS/LDO input, not between USB and header5V. It therefore does not prevent USB/external5V source contention.",
+    "exact_user_board_regulator_or_diode_revision_verified": false,
+    "recommended_carrier_feature": "Removable2pin power jumper between5V_SYS and ESP5V, clearly marked remove for USB; power the system down or isolate UART too when servicing to avoid phantom supply via I/O.",
+    "do_not_claim": "USB and carrier5V can operate simultaneously through built-in isolation."
+  },
+  "antenna": {
+    "external_connector_present": true,
+    "external_path_active_from_screenshot": null,
+    "note": "HESTORE PRO MINI own documentation says ceramic path is active by default and a coupling component must be relocated to select U.FL; user purchased variant may differ. Do not assume the included cable means RF path is switched. Preserve access for inspection."
+  },
+  "confidence": {
+    "socket_geometry": "Strong: published15.24mm/2.54mm for same named form factor and matching overall dimensions; physical sample not measured.",
+    "pin_order": "Verified for standard SuperMini manufacturer documentation, orientation cross-checked against component-side dimension drawing and vendor photo of blue PRO MINI. Small user screenshot alone does not independently resolve every label.",
+    "board_outline_and_usb_offsets": "Not exactly dimensioned for bought PRO MINI; use generous placement envelope and editable footprint rather than invent exact shell coordinates."
+  },
+  "sources": [
+    {
+      "url": "https://www.hestore.hu/prod_10049792.html",
+      "kind": "supplier own technical product data for ESP32-C3-PRO-MINI",
+      "facts": [
+        "2.54mm pitch",
+        "15.24mm row centres",
+        "24×18×5mm",
+        "5V input",
+        "RF path selection note"
+      ]
+    },
+    {
+      "url": "https://www.nologo.tech/en/product/esp32/esp32c3SuperMini/esp32C3SuperMini.html",
+      "kind": "manufacturer product documentation",
+      "facts": [
+        "pinout",
+        "dimension diagram",
+        "schematic",
+        "external power andUSB mutually exclusive"
+      ]
+    },
+    {
+      "url": "https://www.nologo.tech/assets/img/esp32/esp32c3supermini/dimension.png",
+      "kind": "manufacturer dimension drawing",
+      "facts": [
+        "18mm width",
+        "15.24mm row centres",
+        "22.52mm standard board body length",
+        "component-side orientation"
+      ]
+    },
+    {
+      "url": "https://www.nologo.tech/assets/img/esp32/esp32c3supermini/esp32c3foot1.png",
+      "kind": "manufacturer pinout drawing, logo/backside view",
+      "facts": [
+        "full16pin mapping; must mirror for component-side view"
+      ]
+    },
+    {
+      "url": "https://www.nologo.tech/assets/img/esp32/esp32c3supermini/esp32c3schematicdiagram.png",
+      "kind": "manufacturer schematic",
+      "facts": [
+        "VBUS/header5V node",
+        "BAT60J→VSYS→ME6211-3V3",
+        "H1/H2 nets"
+      ]
+    },
+    {
+      "url": "https://www.dessy.ru/include/images/ware/cttl/CTTL17087_B.JPG",
+      "kind": "supplier own product photo",
+      "facts": [
+        "bluePRO MINI layout photo"
+      ]
+    }
+  ],
+  "logical_footprint_file": "ESP32_C3_ProMini_Socket_2x08_P2.54_Row15.24.kicad_mod",
+  "logical_footprint_pad_numbering": "Footprint uses GPIO/power names as pad numbers; numeric pad is reference-only position index."
+}
