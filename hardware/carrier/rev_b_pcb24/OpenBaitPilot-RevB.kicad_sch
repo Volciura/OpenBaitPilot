@@ -7,7 +7,7 @@
   (title_block
     (title "OpenBaitPilot - контроллер и интерфейсы")
     (date "2026-12-21")
-    (rev "B / PCB24 P4")
+    (rev "B / PCB24 P5")
     (company "OpenBaitPilot")
     (comment 1 "Несущая плата DevEBox STM32F407, ESP32-C3 Pro Mini и съёмный ESP32-S3.")
     (comment 2 "Проверить размеры и распиновку JS3 на полученном модуле.")
@@ -2172,7 +2172,7 @@
     (effects (font (size 1.8 1.8) (bold yes)) (justify left top))
     (uuid "d3777d23-4a6b-403d-ac17-f6713adb23f1")
   )
-  (text "J13 (XH 4, угловой) установлен на кромке, противоположной J4."
+  (text "J13 вертикальный XH 4. Вывод 1 справа, питание 3,3 В."
     (at 284 119 0)
     (effects (font (size 1.35 1.35)) (justify left top))
     (uuid "716ff9e1-e5f2-41f4-95ee-74d4886f4107")
@@ -2233,7 +2233,7 @@
     (uuid "58ae3419-bd49-427d-9801-d2ed8a603f92")
     (property "Reference" "J13" (at 386.08 137.16 0) (effects (font (size 1.5 1.5))))
     (property "Value" "BNO086" (at 386.08 140.97 0) (effects (font (size 1.5 1.5))))
-    (property "Footprint" "Connector_PCB24:JST_XH_S4B-XH-A_1x04_P2.50mm_Horizontal_PCB24_D1.00"
+    (property "Footprint" "Connector_PCB24:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical_PCB24_D1.00"
       (at 386.08 149.86 0)
       (effects (font (size 1.27 1.27)) (hide yes))
     )

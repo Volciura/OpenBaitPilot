@@ -7,7 +7,7 @@
   (title_block
     (title "ESP32-S3, LiDAR и питание эхолота")
     (date "2026-12-21")
-    (rev "B / PCB24 P4")
+    (rev "B / PCB24 P5")
     (company "OpenBaitPilot")
     (comment 1 "Несущая плата DevEBox STM32F407, ESP32-C3 Pro Mini и съёмный ESP32-S3.")
     (comment 2 "Проверить размеры и распиновку JS3 на полученном модуле.")
@@ -1536,7 +1536,7 @@
     (stroke (width 0) (type default))
     (uuid "489f58be-49ad-5dfb-9cd8-449104b2b0a6")
   )
-  (text "СЪЁМНЫЙ ESP32-S3 / LiDAR / ПИТАНИЕ ЭХОЛОТА  /  B PCB24 P4"
+  (text "СЪЁМНЫЙ ESP32-S3 / LiDAR / ПИТАНИЕ ЭХОЛОТА  /  B PCB24 P5"
     (at 15 16 0)
     (effects (font (size 2.7 2.7) (bold yes)) (justify left top))
     (uuid "dc2aa8b3-c5c9-56ff-972f-fd386710e321")

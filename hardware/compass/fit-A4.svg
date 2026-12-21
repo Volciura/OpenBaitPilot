@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297" font-family="DejaVu Sans, sans-serif" fill="#16293a" font-size="3.7">
+ <rect width="210" height="297" fill="white"/>
+ <text x="15" y="20" font-size="3.5" font-weight="bold" fill="#02746c">OPENBAITPILOT    /    BNO086     •     A4     /     1:1</text>
+ <text x="15" y="33" font-size="7.5" font-weight="bold">Примерка компаса</text>
+ <text x="15" y="43">Печать на A4 в масштабе 100 %. Отключите подгонку под лист.</text>
+ <text x="15" y="49">Измерьте отрезок между крайними рисками. Он должен быть ровно 50 мм.</text>
+ <path d="M16 62h50 M16 59v6 M26 60v4 M36 60v4 M46 60v4 M56 60v4 M66 59v6" stroke="#132b39" stroke-width=".28" fill="none"/>
+ <text x="71" y="63.4" font-weight="bold">50 мм</text>
+ <path d="M15 74H195 M15 148H195 M15 232H195" stroke="#93a6aa" stroke-width=".25"/>
+ <text x="15" y="87" font-size="5" font-weight="bold">01    Плата со стороны компонентов</text>
+ <g transform="translate(48 116)">
+  <rect x="-15.24" y="-12.7" width="30.48" height="25.4" fill="#f3fafa" stroke="#172c35" stroke-width=".16"/>
+  <g stroke="#197368" stroke-width=".16" fill="white">
+   <circle cx="-12.7" cy="-10.16" r="1.651"/><circle cx="12.7" cy="-10.16" r="1.651"/>
+   <path d="M-15 -10.16h4.6M-12.7 -12.46v4.6 M10.4 -10.16H15 M12.7 -12.46v4.6 M-12.7 -14v-5M12.7 -14v-5 M-12.7 -17H12.7" fill="none"/>
+  </g>
+  <g fill="#153245" font-size="3.1" text-anchor="middle">
+   <rect x="-8.1" y="-19" width="16.2" height="4" fill="white"/>
+   <text x="0" y="-15.9">25,40</text>
+   <text x="0" y="18">30,48 × 25,40</text>
+  </g>
+  <g fill="#748a95" stroke="white" stroke-width=".08">
+   <circle cx="-8.89" cy="11.43" r=".65"/><circle cx="-6.35" cy="11.43" r=".65"/>
+   <circle cx="-3.81" cy="11.43" r=".9" fill="#2b2e35"/><circle cx="-1.27" cy="11.43" r=".9" fill="#e03444"/>
+   <circle cx="1.27" cy="11.43" r=".9" fill="#3489db"/><circle cx="3.81" cy="11.43" r=".9" fill="#f1ab21"/>
+   <circle cx="6.35" cy="11.43" r=".65"/><circle cx="8.89" cy="11.43" r=".65"/>
+  </g>
+  <g fill="#748a95">
+   <rect x="-14.9" y="-3.6" width="4.9" height="7.2"/>
+   <rect x="10" y="-3.6" width="4.9" height="7.2"/>
+  </g>
+  <path d="M-6 0H4 M2 -2l2 2-2 2" stroke="#04766d" stroke-width=".5" fill="none"/>
+  <text x="0" y="6" text-anchor="middle" font-size="3.1" fill="#04766d">+X</text>
+ </g>
+ <text x="90" y="101" font-weight="bold">SparkFun SEN-22857</text>
+ <text x="90" y="111">Наложите плату на контур слева.</text>
+ <text x="90" y="118">Проверьте два отверстия Ø3,30 мм.</text>
+ <text x="90" y="125">Цветом отмечены четыре точки пайки.</text>
+ <text x="90" y="134" font-size="3.6" font-weight="bold">Слева направо    GND   3V3   SDA   SCL</text>
+ <text x="90" y="141" font-size="3.6">Контакты J13 на P5 в том же порядке    2   1   4   3</text>
+ <text x="15" y="161" font-size="5" font-weight="bold">02    Площадка для приклейки</text>
+ <g transform="translate(48 194)">
+  <rect x="-19.4" y="-23.2" width="38.8" height="46.4" rx="3.2" fill="#fff8eb" stroke="#9b5915" stroke-dasharray="1 .6" stroke-width=".22"/>
+  <path d="M-10 0H10 M6 -3l4 3-4 3" fill="none" stroke="#9b5915" stroke-width=".55"/>
+  <text x="0" y="-5" font-size="3.3" text-anchor="middle" fill="#8f5010">+X   НОС</text>
+  <text x="0" y="11" font-size="3.1" text-anchor="middle">38,8 × 46,4</text>
+ </g>
+ <text x="90" y="179" font-weight="bold">Под крышкой кораблика</text>
+ <text x="90" y="189">Вырежьте шаблон по пунктиру.</text>
+ <text x="90" y="196">Проверьте, что вся площадка лежит ровно.</text>
+ <text x="90" y="203">Габарит по высоте с винтами 22,2 мм.</text>
+ <text x="90" y="213">Оставьте место для провода и отвёртки.</text>
+ <text x="15" y="246" font-size="4.7" font-weight="bold">Ориентация при закрытой крышке кораблика</text>
+ <text x="15" y="258">+X к носу, +Y к левому борту, +Z вверх. Плата всегда компонентами вверх.</text>
+ <text x="15" y="266">Сверьте оси на своём модуле. На другой плате BNO086 оси могут отличаться.</text>
+ <text x="15" y="279" font-size="3.3" fill="#4a6478">Контур для примерки. Не используйте его для сверления корпуса кораблика.</text>
+</svg>

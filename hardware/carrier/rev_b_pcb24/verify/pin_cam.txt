@@ -4,7 +4,7 @@ SONAR_VCC ['C8.1', 'C9.1', 'D1.1', 'D2.1', 'J15.1']
 SONAR_TX21 ['J15.4', 'U2.GPIO21']
 SONAR_RX20 ['J15.3', 'U2.GPIO20']
 VBAT_LIGHT ['J3.2', 'J7.1']
-P3 to P4 all 231 pin assignments PASS
+P4 to P5 all 231 pin assignments PASS
 7 plots equal between RS-274X and X2
 pad counts 305 275 269 4
 B.Cu SMDs [(('D2', '2'), (76.2, 84.45)), (('C8', '2'), (77.25, 89.55)), (('D1', '1'), (80.2, 78.75)), (('D2', '1'), (80.2, 84.45)), (('C8', '1'), (80.2, 89.55)), (('D1', '2'), (84.5, 78.75))]

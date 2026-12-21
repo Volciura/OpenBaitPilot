@@ -1,0 +1,25 @@
+tray [36.8   44.772  9.6  ] 6.01 cm3; solid, manifold
+lid [36.8   44.772  6.55 ] 3.37 cm3; solid, manifold
+roof [38.8 46.4  7.2] 9.37 cm3; solid, manifold
+GND -> J13 pin 2, jacket 1.6 mm, below-board projection 1.0 mm
+3V3 -> J13 pin 1, jacket 1.6 mm, below-board projection 1.0 mm
+SDA -> J13 pin 4, jacket 1.6 mm, below-board projection 1.0 mm
+SCL -> J13 pin 3, jacket 1.6 mm, below-board projection 1.0 mm
+66 pairs, both ports, driver access and removal OK.
+Housing excluding cable: Vector: (X=38.8, Y=46.4, Z=22.2)
+   0.04s holding the device's 12 solids apart, and at the places of its 0 moving joins
+   1.95s measuring 24 pairs of its 12 solids, the rest as the last check found them
+Scenarios: empty (0 runs, 0 assertions)
+## The project's files and its device
+  info pcbkit.json: board comes within 0.5 mm of lid 0.25 mm round (-11.4, 8.8, 5.2)
+  info pcbkit.json: lid comes within 0.5 mm of mount_screw_1 0.25 mm round (10.5, 18.8, 12.0), mount_screw_2 0.25 mm round (-10.0, -16.3, 9.6), board 0.25 mm round (-11.4, 8.8, 5.2)
+  info pcbkit.json: lid_screw_1 comes within 0.5 mm of roof 0.40 mm round (-9.0, 17.3, 15.0)
+  info pcbkit.json: lid_screw_2 comes within 0.5 mm of roof 0.40 mm round (6.0, -18.3, 15.0)
+  info pcbkit.json: mount_screw_1 comes within 0.5 mm of lid 0.25 mm round (10.5, 18.8, 12.0)
+  info pcbkit.json: mount_screw_2 comes within 0.5 mm of lid 0.25 mm round (-10.0, -16.3, 9.6)
+  info pcbkit.json: roof comes within 0.5 mm of lid_screw_2 0.40 mm round (6.0, -18.3, 15.0), lid_screw_1 0.40 mm round (-9.0, 17.3, 15.0)
+  info pcbkit.json: tray comes within 0.5 mm of wire_GND 0.44 mm round (-3.9, -10.1, 3.6), wire_SCL 0.44 mm round (3.9, -10.1, 2.6)
+  info pcbkit.json: wire_GND comes within 0.5 mm of tray 0.44 mm round (-3.9, -10.1, 3.6)
+  info pcbkit.json: wire_SCL comes within 0.5 mm of tray 0.44 mm round (3.9, -10.1, 2.6)
+
+No errors.

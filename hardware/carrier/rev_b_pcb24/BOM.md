@@ -1,8 +1,8 @@
-# OpenBaitPilot Rev B · PCB24 P4 · комплект для самостоятельной сборки
+# OpenBaitPilot Rev B · PCB24 P5 · комплект для самостоятельной сборки
 
-[Схема](OpenBaitPilot-RevB-PCB24-P4-Schematic.pdf) · [Питание и проверки](README.md) · [Распиновка](Connector_Pinout_RevB.csv)
+[Схема](OpenBaitPilot-RevB-PCB24-P5-Schematic.pdf) · [Питание и проверки](README.md) · [Распиновка](Connector_Pinout_RevB.csv)
 
-На одну [плату PCB24 P4](fabrication/OpenBaitPilot-RevB-PCB24-P4-PCB-only.zip) 90 × 115 мм нужно **37 деталей под пайку и 3 съёмных модуля**. Всего 40 штук без самой платы, проводов, крепежа и резерва.
+На одну [плату PCB24 P5](fabrication/OpenBaitPilot-RevB-PCB24-P5-PCB-only.zip) 90 × 115 мм нужно **37 деталей под пайку и 3 съёмных модуля**. Всего 40 штук без самой платы, проводов, крепежа и резерва.
 
 Указано количество на одну сборку. Артикулы служат ориентиром. Для пяти плат требуется 185 деталей под пайку и 15 модулей. [Закупка электроники на пять плат](electronics-5.csv) исключает модули, разъёмы и резерв. Для J16 нужны четыре контакта и соответствующий кабельный штекер.
 
@@ -21,7 +21,7 @@
 | D2 | Диод Шоттки | 1 А, 40 В, SMA (DO-214AC) | [Vishay SS14-E3/61T](https://www.vishay.com/docs/88746/ss12.pdf) | 1 | Снизу, полоса на площадку 1 к плюсу J15.1 |
 | Q1, Q2 | N-канальный MOSFET | AO3400A, 30 В, SOT-23, 3 вывода | [AOS AO3400A](https://www.aosmd.com/sites/default/files/res/datasheets/AO3400A.pdf) | 2 | 1 — затвор, 2 — исток, 3 — сток. Фара и габариты |
 
-Для пяти плат с полным комплектом жгутов нужно 10 вертикальных B4B-XH-A для J9 и J15, 15 корпусов XHP-4 с учётом J13 и 75 контактов JST XH с учётом J12. Маркируйте одинаковые штекеры по назначению.
+Для пяти плат с полным комплектом жгутов нужно 15 вертикальных B4B-XH-A для J9, J13 и J15, 15 корпусов XHP-4 и 75 контактов JST XH с учётом J12. Маркируйте одинаковые штекеры по назначению.
 
 Сначала припаять C8, D1 и D2 на нижней стороне. Перед установкой стоек убедиться, что днище корпуса и металл не касаются деталей и мест пайки.
 
@@ -35,9 +35,8 @@
 | C1, C3 | Полярный электролит | 470 мкФ, 16 В, ±20 %, 105 °C. Ø8 × 11,5 мм, шаг 3,5 мм | [Panasonic FR EEUFR1C471](https://industrial.panasonic.com/ww/products/pt/aluminum-cap-lead/models/EEUFR1C471) | 2 | Радиальный, прямые выводы. Плюс на площадку 1 |
 | J1, J2, J3, J7, J8 | Винтовой клеммник | MKDS 1,5/2-5,08, 2 контакта, шаг 5,08 мм | [Phoenix Contact 1715721](https://www.phoenixcontact.com/en-us/products/printed-circuit-board-terminal-mkds-15-2-508-1715721) | 5 | Горизонтальный ввод провода. Ширина 10,16 мм, отверстия Ø1,30 мм |
 | J4 | Угловая гребёнка, штыри | 3 ряда × 5 столбцов, 90°, шаг 2,54 мм по обеим осям | [Samtec TSW-105-08-T-T-RA](https://www.samtec.com/products/tsw-105-08-t-t-ra) | 1 | Одна деталь на 15 выводов. Проверить изгиб, вылет и посадку пяти штекеров |
-| J9, J15 | JST XH, вертикальный | 1 × 4, шаг 2,50 мм | [JST B4B-XH-A(LF)(SN)](https://www.jst-mfg.com/product/index.php?lang=en&series=277) | 2 | GPS и KOGGER. Контакт 1 у J15 справа, у J9 слева |
+| J9, J13, J15 | JST XH, вертикальный | 1 × 4, шаг 2,50 мм | [JST B4B-XH-A(LF)(SN)](https://www.jst-mfg.com/product/index.php?lang=en&series=277) | 3 | GPS, компас BNO086 и KOGGER. Контакт 1 у J13 и J15 справа, у J9 слева. J13 только 3,3 В |
 | J12 | JST XH, вертикальный | 1 × 3, шаг 2,50 мм | [JST B3B-XH-A(LF)(SN)](https://www.jst-mfg.com/product/index.php?lang=en&series=277) | 1 | Измерение напряжения и тока |
-| J13 | JST XH, угловой | 1 × 4, 90°, шаг 2,50 мм | [JST S4B-XH-A(LF)(SN)](https://www.jst-mfg.com/product/index.php?lang=en&series=277) | 1 | BNO086. Кабель выходит за верхнюю кромку |
 | J16 | Прямая гребёнка, штыри | 1 × 4, шаг 2,54 мм | Отрезок гребёнки 1 × 40 | 1 | GND, UART и 5 В LiDAR |
 | U1 | Гнездовая колодка STM32 | Двухрядная 2 × 22, шаг 2,54 мм | [Würth 61304421821](https://www.we-online.com/components/products/datasheet/61304421821.pdf) | 2 | По 44 гнезда, 35,56 мм между осями колодок |
 | U2 | Гнездовая колодка C3 | Однорядная 1 × 8, шаг 2,54 мм | [Würth 61300811821](https://www.we-online.com/components/products/datasheet/61300811821.pdf) | 2 | Между рядами 15,24 мм |

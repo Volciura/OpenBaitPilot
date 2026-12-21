@@ -1,0 +1,114 @@
+{
+  "items": {
+    "tray": {
+      "made": "./cad/tray.step",
+      "colour": "#16877a",
+      "material": "PETG"
+    },
+    "board": {
+      "made": "./cad/board.step",
+      "colour": "#c74648",
+      "material": "FR4"
+    },
+    "lid": {
+      "made": "./cad/lid.step",
+      "colour": "#334861",
+      "material": "PETG"
+    },
+    "roof": {
+      "made": "./cad/roof.step",
+      "colour": "#ee9639",
+      "material": "PETG"
+    },
+    "lid_screw_1": {
+      "made": "./cad/short.step",
+      "colour": "#e8e4da",
+      "material": "Nylon",
+      "at": [
+        -12,
+        17.8,
+        12.0
+      ]
+    },
+    "lid_screw_2": {
+      "made": "./cad/short.step",
+      "colour": "#e8e4da",
+      "material": "Nylon",
+      "at": [
+        9,
+        -17.8,
+        12.0
+      ]
+    },
+    "mount_screw_1": {
+      "made": "./cad/long.step",
+      "colour": "#e8e4da",
+      "material": "Nylon",
+      "at": [
+        12,
+        17.8,
+        0
+      ],
+      "turn": [
+        180,
+        0,
+        0
+      ]
+    },
+    "mount_screw_2": {
+      "made": "./cad/long.step",
+      "colour": "#e8e4da",
+      "material": "Nylon",
+      "at": [
+        -9,
+        -17.8,
+        0
+      ],
+      "turn": [
+        180,
+        0,
+        0
+      ]
+    },
+    "wire_GND": {
+      "made": "./cad/wire.step",
+      "colour": "#2b2e35",
+      "material": "PVC",
+      "at": [
+        -3.81,
+        0,
+        0
+      ]
+    },
+    "wire_3V3": {
+      "made": "./cad/wire.step",
+      "colour": "#e03444",
+      "material": "PVC",
+      "at": [
+        -1.27,
+        0,
+        0
+      ]
+    },
+    "wire_SDA": {
+      "made": "./cad/wire.step",
+      "colour": "#3489db",
+      "material": "PVC",
+      "at": [
+        1.27,
+        0,
+        0
+      ]
+    },
+    "wire_SCL": {
+      "made": "./cad/wire.step",
+      "colour": "#f1ab21",
+      "material": "PVC",
+      "at": [
+        3.81,
+        0,
+        0
+      ]
+    }
+  }
+}

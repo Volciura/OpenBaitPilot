@@ -1,4 +1,4 @@
-"""Check a P4 order against independently verified artwork and drill positions.
+"""Check a P5 order against independently verified artwork and drill positions.
 Run with Python 3.9+ from the project directory, optionally passing the order ZIP.
 No other project or external package is required.
 """
@@ -10,7 +10,7 @@ import re
 import sys
 
 ROOT=Path(__file__).resolve().parents[1]
-ORDER="OpenBaitPilot-RevB-PCB24-P4-PCB-only.zip"
+ORDER="OpenBaitPilot-RevB-PCB24-P5-PCB-only.zip"
 LAYERS={
     "Top": ("F_Cu.gtl", "Copper,L1,Top"),
     "Bot": ("B_Cu.gbl", "Copper,L2,Bot"),
@@ -52,7 +52,7 @@ def parse_drill(lines,kind):
     return hits
 
 # Draw commands from the separately plotted KiCad X2 layers, excluding attributes and comments.
-EXPECTED={'gbl': '769a36978fa4a04a065965e8bddd127e9a34f786e282022fdbe0cf6a985ab2b8', 'gbo': 'df14725566f5192f261efa66a4ec34d1a3cdb8ea9d27418f6abc586b60ad5d11', 'gbs': 'b8d6866f229262b4818f09193776bd123cda6448753ec791f01a9955bdb483c0', 'gm1': 'a3d2e232f77645bdac2fd0fa1bb9111395f4a6c522d9800582ae23763495f47c', 'gtl': '8860e18ea625e53057988db58314f609e94e711bce2c2dc65f97d186a36bbb04', 'gto': 'e893ddcf1c9b373fa84987e3f9bc3a35a5c6784264dca2c7946f0e78e7a3a939', 'gts': '1e20552e8161a921e6bd6245a12d68ee291768e8ce88ffb688b26d9fe37d799a'}
+EXPECTED={'gbl': '769a36978fa4a04a065965e8bddd127e9a34f786e282022fdbe0cf6a985ab2b8', 'gbo': 'df14725566f5192f261efa66a4ec34d1a3cdb8ea9d27418f6abc586b60ad5d11', 'gbs': 'b8d6866f229262b4818f09193776bd123cda6448753ec791f01a9955bdb483c0', 'gm1': 'a3d2e232f77645bdac2fd0fa1bb9111395f4a6c522d9800582ae23763495f47c', 'gtl': '8860e18ea625e53057988db58314f609e94e711bce2c2dc65f97d186a36bbb04', 'gto': '6c54bdff174eae3b01df0a79e756dab7a63c174bf50810496423d0c66fa49f89', 'gts': '1e20552e8161a921e6bd6245a12d68ee291768e8ce88ffb688b26d9fe37d799a'}
 DRILLS={'Plated_Drill.drl': 'fbc04c389391ce6e506cc2e3d97a807fdd4db658bd0e3b69f727620aa5dd3145', 'NoPlated_Drill.drl': 'ea7d76c356a33182628235ce73c96ac3c51cae7b6393d57750fc2a963966d75e'}
 
 def check(order):
@@ -65,7 +65,7 @@ def check(order):
                     all(x in now for x in ("%MOMM*%","%FSLAX46Y46*%")) and now[-1]=="M02*" and
                     not any(x.startswith(("%TF","%TA","%TO","%TD")) for x in now),k+" header")
             expected_hash=EXPECTED[suffix.split(".")[-1]]
-            require(sha256("\n".join(geometry(now)).encode()).hexdigest()==expected_hash,k+" P4 graphics mismatch")
+            require(sha256("\n".join(geometry(now)).encode()).hexdigest()==expected_hash,k+" P5 graphics mismatch")
             if k.endswith("Silk"):
                 tools=[l for l in now if l.startswith("%ADD")]
                 widths=[float(re.fullmatch(r"%ADD\d+C,([.0-9]+)\*%",l)[1]) for l in tools]

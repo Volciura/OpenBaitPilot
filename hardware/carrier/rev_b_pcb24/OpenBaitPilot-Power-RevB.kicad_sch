@@ -7,7 +7,7 @@
   (title_block
     (title "Питание и выходы")
     (date "2026-12-21")
-    (rev "B / PCB24 P4")
+    (rev "B / PCB24 P5")
     (company "OpenBaitPilot")
     (comment 1 "Несущая плата DevEBox STM32F407, ESP32-C3 Pro Mini и съёмный ESP32-S3.")
     (comment 2 "Проверить размеры и распиновку JS3 на полученном модуле.")
@@ -1642,7 +1642,7 @@
     (effects (font (size 1.35 1.35)) (justify left top))
     (uuid "f8ccda25-4967-49f9-8896-0a2ba7fe1581")
   )
-  (text "J1, J2, J3, J4, J7 и J8 ориентированы внутрь кораблика. Разъём компаса J13 обращён в другую сторону."
+  (text "J1, J2, J3, J4, J7 и J8 ориентированы внутрь кораблика. Кабель компаса J13 выходит вверх."
     (at 14 275 0)
     (effects (font (size 1.35 1.35)) (justify left top))
     (uuid "a1725748-bdcb-46d0-9b33-7ad48848df89")

@@ -102,13 +102,13 @@ def check_board(board, signals):
             require([net for pin,net in pins if pin == "5V"] == ["+5V_SYS"]*2,
                     "Both DevEBox 5V pins must be on the system supply")
         parts[ref[1]] = dict(pins)
-    require(not ({"F1", "R11", "J17"} & parts.keys()), "Unexpected old component in P4")
-    require("OpenBaitPilot B / PCB24 P4" in board, "Wrong board revision")
+    require(not ({"F1", "R11", "J17"} & parts.keys()), "Unexpected old component in P5")
+    require("OpenBaitPilot B / PCB24 P5" in board, "Wrong board revision")
     require(not any(r.startswith("JP") for r in parts), "Unexpected power jumper")
     require(all('"' + name + '"' not in board for name in
                 ("+5V_STM", "+5V_ESP", "+5V_S3", "+5V_LIDAR", "SONAR_LINK")),
             "Old jumper net remains")
-    for ref in ("J9", "J15"):
+    for ref in ("J9", "J13", "J15"):
         part = next(p for p in blocks(board, "footprint") if f'"Reference" "{ref}"' in p)
         require(part.startswith('(footprint "Connector_PCB24:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical_PCB24_D1.00"'),
                 f"Incorrect JST XH on {ref}")
@@ -214,4 +214,4 @@ if __name__ == "__main__":
     signals, dma = rows("signals.csv"), rows("dma.csv")
     check(signals, dma)
     check_socket(signals)
-    print(f"Rev B PCB24 P4 OK: {len(signals)} signal/reserve rows, {len(dma)} DMA streams, 44 S3 pads")
+    print(f"Rev B PCB24 P5 OK: {len(signals)} signal/reserve rows, {len(dma)} DMA streams, 44 S3 pads")
