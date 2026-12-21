@@ -3,6 +3,7 @@
 STM32F407VGT6 / DevEBox, HAL, STM32CubeIDE.
 
 - [Документация проекта](OpenBaitPilot_Codex_Docs/README.md)
+- [Плата Rev B · PCB24 P4, заказ и самостоятельная сборка](hardware/carrier/README.md)
 - [GPS и Power Module: подключение, конфигурация, проверка](docs/GPS_POWER_IMPLEMENTATION.md)
 - [RC и телеметрия](docs/RC_TELEMETRY_IMPLEMENTATION.md)
 

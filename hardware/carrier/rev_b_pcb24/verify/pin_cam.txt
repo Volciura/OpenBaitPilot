@@ -1,0 +1,11 @@
++5V_SYS ['C1.1', 'C2.1', 'C6.1', 'C7.1', 'J1.2', 'J16.4', 'J4.14', 'J4.2', 'J8.1', 'J9.1', 'JS3.21', 'U1.5V', 'U2.5V']
++V_BUNKER ['C3.1', 'C4.1', 'D2.2', 'J2.2', 'J4.5']
+SONAR_VCC ['C8.1', 'C9.1', 'D1.1', 'D2.1', 'J15.1']
+SONAR_TX21 ['J15.4', 'U2.GPIO21']
+SONAR_RX20 ['J15.3', 'U2.GPIO20']
+VBAT_LIGHT ['J3.2', 'J7.1']
+P3 to P4 all 231 pin assignments PASS
+7 plots equal between RS-274X and X2
+pad counts 305 275 269 4
+B.Cu SMDs [(('D2', '2'), (76.2, 84.45)), (('C8', '2'), (77.25, 89.55)), (('D1', '1'), (80.2, 78.75)), (('D2', '1'), (80.2, 84.45)), (('C8', '1'), (80.2, 89.55)), (('D1', '2'), (84.5, 78.75))]
+PTH copper registration and mask openings PASS, ring min 0.17

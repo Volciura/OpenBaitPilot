@@ -1,0 +1,46 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-21T10:05:14",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning"
+    ],
+    "kicad_version": "10.0.9",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/515b8c24-dcc7-4311-824b-d1c280a26bde",
+            "violations": []
+        },
+        {
+            "path": "/Питание и выходы/",
+            "uuid_path": "/515b8c24-dcc7-4311-824b-d1c280a26bde/42128cbc-57b6-49af-9180-379f489edded",
+            "violations": []
+        },
+        {
+            "path": "/ESP32-S3 и LiDAR/",
+            "uuid_path": "/515b8c24-dcc7-4311-824b-d1c280a26bde/d143bdb7-6106-5659-9960-7e54828897b9",
+            "violations": []
+        }
+    ],
+    "source": "OpenBaitPilot-RevB.kicad_sch"
+}
