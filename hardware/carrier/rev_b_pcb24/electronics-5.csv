@@ -1,11 +1,11 @@
-﻿Позиции P5,Наименование,Номинал и корпус,Пример,На 1 плату,На 5 плат
-"R1, R3",Резистор,"330 Ом, ±1 %, 0,125 Вт, 0805",Yageo RC0805FR-07330RL,2,10
-"R2, R4, R9, R10",Резистор,"10 кОм, ±1 %, 0,125 Вт, 0805",Yageo RC0805FR-0710KL,4,20
-R8,Перемычка SMD,"0 Ом, 0805",Yageo RC0805JR-070RL,1,5
-"C2, C4, C5, C6",Конденсатор MLCC,"100 нФ, 25 В, X7R, ±10 %, 0805",Yageo CC0805KRX7R8BB104,4,20
-"C7, C8",Конденсатор MLCC,"10 мкФ, 25 В, X7R, ±10 %, 1206 (3216)",Murata GRM31CR71E106KA12L,2,10
-D1,Однонаправленный TVS,"6 В, 600 Вт при 10/1000 мкс, SMB (DO-214AA)",ST SMBJ6.0A-TR,1,5
-D2,Диод Шоттки,"1 А, 40 В, SMA (DO-214AC)",Vishay SS14-E3/61T,1,5
-"Q1, Q2",N-канальный MOSFET,"AO3400A, 30 В, SOT-23, 3 вывода",AOS AO3400A,2,10
-C9,Полярный электролит,"100 мкФ, 25 В, ±20 %, 105 °C, Ø6,3 × 11,2 мм, шаг 2,5 мм",Panasonic EEUFR1E101,1,5
-"C1, C3",Полярный электролит,"470 мкФ, 16 В, ±20 %, 105 °C. Ø8 × 11,5 мм, шаг 3,5 мм",Panasonic FR EEUFR1C471,2,10
+﻿Позиции P5,Наименование,Номинал и корпус,Компонент,На 1 плату,На 5 плат,Код Радіомаг,"Купить, шт.","Цена без НДС, грн/шт.","Сумма без НДС, грн",Ссылка Радіомаг,Дата цен
+"R1, R3",Резистор,"330 Ом, ±1 %, 0,125 Вт, 0805",Hitano 330 Ом,2,10,104889,200,"0,30","60,00",https://www.rcscomponents.kiev.ua/product/330-ohm-1-0-125w-150v-0805_104889.html,2026-12-21
+"R2, R4, R9, R10",Резистор,"10 кОм, ±1 %, 0,125 Вт, 0805",Yageo RC0805FR-0710KL,4,20,82544,200,"0,30","60,00",https://www.rcscomponents.kiev.ua/product/10-kohm-1-0-125w-150v-0805-rc0805fr-0710kl-yageo_82544.html,2026-12-21
+R8,Перемычка SMD,"0 Ом, 0805",Royal Ohm 0805S8J0000T5E,1,5,173452,88,"0,57","50,16",https://www.rcscomponents.kiev.ua/product/0-ohm-5-0-125w-0805-0805s8j0000t5e-royal-ohm_173452.html,2026-12-21
+"C2, C4, C5, C6",Конденсатор MLCC,"100 нФ, 25 В, X7R, ±10 %, 0805",Hitano C0805B104K250NT,4,20,2259,40,"1,30","52,00",https://www.rcscomponents.kiev.ua/product/100nf-25v-x7r-10-0805-4k-reel-c0805b104k250nt-hitano-kondensator-keramichnyi-smd_2259.html,2026-12-21
+"C7, C8",Конденсатор MLCC,"10 мкФ, 25 В, X7R, ±10 %, 1206 (3216)",Samsung CL31B106KAHNNNE,2,10,72199,10,"10,50","105,00",https://www.rcscomponents.kiev.ua/product/10uf-25v-x7r-10-1206-2k-reel-cl31b106kahnnne-samsung_72199.html,2026-12-21
+D1,Однонаправленный TVS,"6 В, 600 Вт при 10/1000 мкс, SMB (DO-214AA)",SMBJ6.0A-TR,1,5,28284,13,"4,00","52,00",https://www.rcscomponents.kiev.ua/product/smbj6-0a-tr_28284.html,2026-12-21
+D2,Диод Шоттки,"1 А, 40 В, SMA (DO-214AC)",SS14,1,5,1577,25,"2,00","50,00",https://www.rcscomponents.kiev.ua/product/ss14_1577.html,2026-12-21
+"Q1, Q2",N-канальный MOSFET,"30 В, SOT-23, 3 вывода",IRLML6344TRPBF,2,10,42697,13,"4,00","52,00",https://www.rcscomponents.kiev.ua/product/irlml6344trpbf_42697.html,2026-12-21
+C9,Полярный электролит,"100 мкФ, 25 В, ±20 %, 105 °C, Ø6,3 × 11 мм, шаг 2,5 мм",Hitano EHR101M25B,1,5,6694,25,"2,00","50,00",https://www.rcscomponents.kiev.ua/product/100uf-25v-ehr-6-3x11mm-ehr101m25b-hitano-elektrolitychnyi-kondensator_6694.html,2026-12-21
+"C1, C3",Полярный электролит,"470 мкФ, 16 В, ±20 %, 105 °C, Ø8 × 12 мм, шаг 3,5 мм",Hitano EHR471M16BA,2,10,54940,18,"2,90","52,20",https://www.rcscomponents.kiev.ua/product/470uf-16v-ehr-8x12mm-ehr471m16ba-hitano_54940.html,2026-12-21

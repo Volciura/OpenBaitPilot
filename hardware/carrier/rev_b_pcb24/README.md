@@ -2,7 +2,9 @@
 
 [ZIP для изготовления платы](fabrication/OpenBaitPilot-RevB-PCB24-P5-PCB-only.zip) · [Запрос изготовителю на украинском](fabrication/PCB24-UA.txt) · [Схема](OpenBaitPilot-RevB-PCB24-P5-Schematic.pdf) · [Детали](BOM.md) · [Распиновка](Connector_Pinout_RevB.csv) · [Верх](verify/top.png) · [Низ](verify/bottom.png)
 
-[Шаблон 1:1](OpenBaitPilot-RevB-PCB24-P5-1to1.pdf) · [Электроника на 5 плат](electronics-5.csv) · [Сигналы](signals.csv) · [DMA](dma.csv)
+[Шаблон 1:1](OpenBaitPilot-RevB-PCB24-P5-1to1.pdf) · [Сигналы](signals.csv) · [DMA](dma.csv)
+
+**Радіомаг · электроника на 5 плат.** [Список закупки CSV](electronics-5.csv) · [Версия для печати с запросом продавцу](radiomag-5.html) · [Подбор компонентов и проверка шага C1 и C3](BOM.md#закупка-на-пять-плат).
 
 **PCB24 P5 — единый вариант Rev B для изготовления и сборки.** Откройте [проект KiCad 10](OpenBaitPilot-RevB.kicad_pro). Сверьте надпись «OpenBaitPilot B / PCB24 P5» на верхней стороне. Контур 90 × 115 мм. Эта же разводка подходит для передачи другой фабрике после согласования технологии.
 
