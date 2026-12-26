@@ -1,0 +1,5 @@
+# Preserve SHA-256 checksums across platforms, including the uploaded CSV files.
+* -text
+# CAD exports are generated as complete models.
+*.step binary
+nextpcb_rev0_smd5/upload/*.csv whitespace=cr-at-eol

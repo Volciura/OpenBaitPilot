@@ -1,5 +1,15 @@
 # Несущая плата OpenBaitPilot
 
+## Компактная P7 под ESP32-S3 Nano
+
+26 декабря 2026 года заказаны пять плат с подписью «Designed by Dmytro Volk». [Файлы и параметры первой партии NextPCB](rev_b_pcb24_p7_nano/nextpcb_rev0_smd5/README.md).
+
+[Отдельный проект P7](rev_b_pcb24_p7_nano/README.md) рассчитан на съёмную YourCee N16R8 Nano с двумя рядами по 20 штырей. Размер платы 90 × 100 мм, корпуса с рамкой 138 × 114 × 50,4 мм. У P7 свои основание, крышка и рамка. Корпус компаса остаётся прежним.
+
+**Перед заказом** приложите модуль к [шаблону A4 при 100 %](rev_b_pcb24_p7_nano/OpenBaitPilot-RevB-PCB24-P7-1to1.pdf). Межрядье 17,78 мм оценено по фото. Сверьте вход 5 В на площадке 38 и землю на 7, 20, 29 и 40. [Схема P7](rev_b_pcb24_p7_nano/OpenBaitPilot-RevB-PCB24-P7-Schematic.pdf) · [Спецификация](rev_b_pcb24_p7_nano/BOM.md) · [Проверка зазоров](rev_b_pcb24_p7_nano/case/fit.txt) · [Три STL для печати](rev_b_pcb24_p7_nano/case/slide/OpenBaitPilot-P7-Slide-print.zip)
+
+## P5 под ESP32-S3 N16R8 weld с двумя рядами по 22 штыря
+
 Для заказа и сборки используйте **Rev B · PCB24 P5**. Проект KiCad и все файлы выпуска находятся в [rev_b_pcb24](rev_b_pcb24/README.md). На лицевой стороне платы должна быть надпись «OpenBaitPilot B / PCB24 P5».
 
 | Задача | Файлы |

@@ -1,0 +1,17 @@
+All 185 non-JS3 assignments unchanged from P6
+JS3 active pins: [(7, 'GND'), (11, 'S3_NCS'), (12, 'S3_MOSI'), (13, 'S3_CLK'), (14, 'S3_MISO'), (15, 'S3_READY'), (20, 'GND'), (27, 'LIDAR_RX'), (28, 'LIDAR_TX'), (29, 'GND'), (38, '+5V_SYS'), (40, 'GND')]
+JS3 electrical functions match, all 40 pads accounted for
++5V_SYS ['C1.1', 'C2.1', 'C6.1', 'C7.1', 'J1.2', 'J16.4', 'J4.14', 'J4.2', 'J8.1', 'J9.1', 'JS3.38', 'U1.5V', 'U2.5V']
++V_BUNKER ['C3.1', 'C4.1', 'D2.2', 'J2.2', 'J4.5']
+SONAR_VCC ['C8.1', 'C9.1', 'D1.1', 'D2.1', 'J15.1']
+SONAR_TX21 ['J15.4', 'U2.GPIO21']
+SONAR_RX20 ['J15.3', 'U2.GPIO20']
+VBAT_LIGHT ['J3.2', 'J7.1']
+P6 to P7 all 225 pin assignments PASS
+7 plots equal between RS-274X and X2
+pad counts 300 272 266 4
+B.Cu SMDs [(('D2', '2'), (76.2, 69.45)), (('C8', '2'), (77.25, 74.55)), (('D1', '1'), (80.2, 63.75)), (('D2', '1'), (80.2, 69.45)), (('C8', '1'), (80.2, 74.55)), (('D1', '2'), (84.5, 63.75))]
+PTH copper registration and mask openings PASS, ring min 0.17
+KiCad through pads: 194
+Plated_Drill.drl KiCad drill diameters and centers match Excellon (rounding to 1 micron): 266
+NoPlated_Drill.drl KiCad drill diameters and centers match Excellon (rounding to 1 micron): 4

@@ -1,0 +1,77 @@
+{
+  "items": {
+    "OpenBaitPilot-RevB": {
+      "board": "./OpenBaitPilot-RevB.kicad_pcb"
+    },
+    "Base": {
+      "made": "./case/slide/base_slide.step",
+      "material": "PETG",
+      "colour": "#17786e",
+      "at": [
+        0,
+        -100,
+        -10.9
+      ]
+    },
+    "Lid": {
+      "made": "./case/lid.step",
+      "material": "PETG",
+      "colour": "#3b5069",
+      "at": [
+        0,
+        -100,
+        -10.9
+      ]
+    },
+    "Frame": {
+      "made": "./case/slide/frame.step",
+      "material": "PETG",
+      "colour": "#EF993E",
+      "at": [
+        0,
+        -100,
+        -10.9
+      ]
+    },
+    "LockL": {
+      "made": "./case/slide/screw_M3x8.step",
+      "material": "steel",
+      "colour": "#727c87",
+      "at": [
+        -15.25,
+        -82.5,
+        -10.9
+      ]
+    },
+    "NutL": {
+      "made": "./case/slide/nut_M3.step",
+      "material": "steel",
+      "colour": "#727c87",
+      "at": [
+        -15.25,
+        -82.5,
+        -10.9
+      ]
+    },
+    "LockR": {
+      "made": "./case/slide/screw_M3x8.step",
+      "material": "steel",
+      "colour": "#727c87",
+      "at": [
+        105.25,
+        -82.5,
+        -10.9
+      ]
+    },
+    "NutR": {
+      "made": "./case/slide/nut_M3.step",
+      "material": "steel",
+      "colour": "#727c87",
+      "at": [
+        105.25,
+        -82.5,
+        -10.9
+      ]
+    }
+  }
+}

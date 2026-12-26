@@ -3,6 +3,7 @@
 STM32F407VGT6 / DevEBox, HAL, STM32CubeIDE.
 
 - [Документация проекта](OpenBaitPilot_Codex_Docs/README.md)
+- [P7 Nano · заказанная версия с ESP32-S3 Nano](hardware/carrier/rev_b_pcb24_p7_nano/README.md) · [Gerber, BOM и CPL для NextPCB](hardware/carrier/rev_b_pcb24_p7_nano/nextpcb_rev0_smd5/README.md)
 - [Плата Rev B · PCB24 P5, заказ и самостоятельная сборка](hardware/carrier/README.md)
 - [Комплект для 3D-печати корпусов автопилота и компаса](hardware/OpenBaitPilot-P5-BNO086-print.zip) · [Направляющие P5](hardware/carrier/rev_b_pcb24/case/slide/README.md) · [Компас BNO086](hardware/compass/README.md)
 - [GPS и Power Module: подключение, конфигурация, проверка](docs/GPS_POWER_IMPLEMENTATION.md)

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCB24 P7 · Радіомаг · Hitano и IRLML6344 · 5 плат</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; color: #142e40; background: #f2f6f7; font: 15px/1.45 -apple-system,BlinkMacSystemFont,Arial,sans-serif }
+main { width: min(1080px,100%); margin: 24px auto; background: #fff; padding: 3%; border-radius: 16px }
+header,nav,footer { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between }
+h1 { font-size: clamp(24px,3vw,34px); line-height: 1.18; margin: 5px 0 7px; letter-spacing: -.7px }
+p { margin: 7px 0 }
+a { color: #006388; text-underline-offset: 3px }
+a:hover { color: #9e4c00 }
+input { width: 17px; height: 17px; vertical-align: middle; accent-color: #007d74; cursor: pointer; margin: 0 6px 0 0 }
+nav { margin: 20px 0 10px; padding: 14px; background: #edf6f5; border-radius: 10px; justify-content: flex-start }
+em { display: block; color: #07695e; font-style: normal; text-transform: uppercase; letter-spacing: 1.6px; font-size: 12px; font-weight: bold }
+h2 { font-size: 16px; margin: 17px 0 3px }
+small,span,footer { font-size: 13px; color: #516778 }
+small { display: block; margin-top: 3px }
+#price { color: #00685b; font-size: 29px; font-weight: 700; letter-spacing: -.6px }
+.amount { font-variant-numeric: tabular-nums }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin: 13px 0 }
+td,th { padding: 10px 6px; border-bottom: 1px solid #dfe9eb; text-align: right }
+td:nth-child(2),td:nth-child(3),th:nth-child(2),th:nth-child(3) { text-align: left }
+th { font-size: 12px; color: #516778 }
+td:nth-child(3) { width: 43% }
+td a,strong { font-weight: 600 }
+td strong { color: #00685b; background: #e6f4f0; border-radius: 4px; padding: 3px 6px }
+tr:has(input:checked) { background: #eff9f5 }
+tfoot { font-weight: bold; background: #e9f1f4 }
+tfoot td:nth-child(3) { text-align: right; width: auto }
+button { color: #fff; background: #143f59; padding: 10px 16px; border: 0; border-radius: 6px; cursor: pointer; font: inherit }
+footer { padding-top: 17px; margin-top: 17px; border-top: 1px solid #c9d6dd }
+#warning { border-left: 3px solid #dd903a; padding: 3px 12px; color: #753e03 }
+@media screen and (max-width: 760px) {
+  main { margin: 0; border-radius: 0; padding: 16px }
+  nav { display: grid; gap: 12px }
+  table,tbody { display: block }
+  tr { display: grid; grid-template-columns: repeat(4,1fr); padding: 10px 0; border-top: 1px solid #ccdbe2 }
+  thead,tfoot { display: none }
+  td { border: 0; padding: 4px; text-align: left }
+  td:first-child { grid-column: 1; grid-row: 1; text-align: right }
+  td:nth-child(2) { grid-column: 2/5; grid-row: 1 }
+  td:nth-child(3) { grid-column: 1/5; width: 100% }
+  td:nth-child(n+4):before { display: block; color: #516778; font-size: 12px; margin-bottom: 4px }
+  td:nth-child(4):before { content: 'Нужно' }
+  td:nth-child(5):before { content: 'Заказать' }
+  td:nth-child(6):before { content: '₴ / шт.' }
+  td:nth-child(7):before { content: 'Сумма, ₴' }
+}
+@page { size: A4; margin: 11mm }
+@media print {
+  body,main { background: white; margin: 0; padding: 0; font-size: 10pt }
+  td,th { padding: 5px 4px }
+  small,span,footer { font-size: 8pt }
+  button,nav,details { display: none }
+  a { text-decoration: none }
+  h1 { font-size: 19pt }
+  h2 { margin-top: 8px }
+  tr { break-inside: avoid }
+  footer { margin-top: 9px; padding-top: 7px }
+}
+details { margin-top: 16px; background: #edf6f5; padding: 14px; border-radius: 10px }
+summary { cursor: pointer; color: #006388; font-weight: bold }
+textarea { margin: 12px 0; padding: 12px; width: 100%; height: 345px; resize: vertical; font: inherit; border: 1px solid #bbd5d8; border-radius: 5px }
+#status { display: inline }
+</style></head>
+<body>
+<main>
+<header><div><em>OpenBaitPilot · Rev B · PCB24 P7</em><h1>Пять плат P7 NANO · Hitano и IRLML6344</h1>
+<a href="https://www.rcscomponents.kiev.ua/modules.php?name=Imprint">Радіомаг / РКС Компоненти</a> · Расчёт по ценам на 21.12.2026</div>
+<div class="amount"><div id="price">533,20 грн</div><small>Без НДС и доставки · <b id="unit">106,64</b> грн на плату</small></div></header>
+<nav><b>9 позиций · 544 шт. к покупке · 95 шт. для сборки</b><a href="#request" onclick="document.getElementById('request').open=true">Запрос продавцу на украинском</a></nav>
+<p id="warning"><b>До оплаты проверьте шаг выводов C1 и C3.</b> Для Hitano EHR471M16BA (№ 54940) нужен шаг 3,5 мм. <a href="https://www.hitano.com.tw/wp-content/uploads/doc/EHR_20250328.pdf#page=3">Производитель</a> указывает 3,5 мм для Ø8 мм, а <a href="https://store.comet.bg/en/Catalogue/Product/37036/">другой каталог</a> для этого артикула приводит 2,5 мм.</p>
+<table>
+<thead><tr><th>✓</th><th>Позиция</th><th>Товар в магазине</th><th>Нужно</th><th>Заказать</th><th>₴ / шт.</th><th>Сумма, ₴</th></tr></thead>
+<tbody>
+<tr>
+  <td><input aria-label="Отметить R1, R3 330 Ом · Hitano" type="checkbox"></td>
+  <td><b>R1, R3</b></td>
+  <td><a target="_blank" rel="noopener noreferrer" href="https://www.rcscomponents.kiev.ua/product/330-ohm-1-0-125w-150v-0805_104889.html">330 Ом · Hitano</a> <span>№ 104889</span><small>0805 · ±1 % · 0,125 Вт</small></td>
+  <td>10</td><td><strong>200</strong></td><td>0,30</td><td>60,00</td>
+</tr>
+<tr>
+  <td><input aria-label="Отметить R2, R4, R9, R10 10 кОм · Yageo" type="checkbox"></td>
+  <td><b>R2, R4, R9, R10</b></td>
+  <td><a target="_blank" rel="noopener noreferrer" href="https://www.rcscomponents.kiev.ua/product/10-kohm-1-0-125w-150v-0805-rc0805fr-0710kl-yageo_82544.html">10 кОм · Yageo</a> <span>№ 82544</span><small>0805 · ±1 % · 0,125 Вт · RC0805FR-0710KL</small></td>
+  <td>20</td><td><strong>200</strong></td><td>0,30</td><td>60,00</td>
+</tr>
+<tr>
+  <td><input aria-label="Отметить C2, C4, C5, C6 100 нФ · Hitano" type="checkbox"></td>
+  <td><b>C2, C4, C5, C6</b></td>
+  <td><a target="_blank" rel="noopener noreferrer" href="https://www.rcscomponents.kiev.ua/product/100nf-25v-x7r-10-0805-4k-reel-c0805b104k250nt-hitano-kondensator-keramichnyi-smd_2259.html">100 нФ · Hitano</a> <span>№ 2259</span><small>0805 · 25 В · X7R · ±10 % · C0805B104K250NT</small></td>
+  <td>20</td><td><strong>40</strong></td><td>1,30</td><td>52,00</td>
+</tr>
+<tr>
+  <td><input aria-label="Отметить C7, C8 10 мкФ · Samsung" type="checkbox"></td>
+  <td><b>C7, C8</b></td>
+  <td><a target="_blank" rel="noopener noreferrer" href="https://www.rcscomponents.kiev.ua/product/10uf-25v-x7r-10-1206-2k-reel-cl31b106kahnnne-samsung_72199.html">10 мкФ · Samsung</a> <span>№ 72199</span><small>1206 · 25 В · X7R · ±10 % · CL31B106KAHNNNE</small></td>
+  <td>10</td><td><strong>10</strong></td><td>10,50</td><td>105,00</td>
+</tr>
+<tr>
+  <td><input aria-label="Отметить D1 SMBJ6.0A-TR" type="checkbox"></td>
+  <td><b>D1</b></td>
+  <td><a target="_blank" rel="noopener noreferrer" href="https://www.rcscomponents.kiev.ua/product/smbj6-0a-tr_28284.html">SMBJ6.0A-TR</a> <span>№ 28284</span><small>SMB · 6 В · 600 Вт · однонаправленный TVS</small></td>
+  <td>5</td><td><strong>13</strong></td><td>4,00</td><td>52,00</td>
+</tr>
+<tr>
+  <td><input aria-label="Отметить D2 SS14" type="checkbox"></td>
+  <td><b>D2</b></td>
+  <td><a target="_blank" rel="noopener noreferrer" href="https://www.rcscomponents.kiev.ua/product/ss14_1577.html">SS14</a> <span>№ 1577</span><small>SMA · 1 А · 40 В · диод Шоттки</small></td>
+  <td>5</td><td><strong>25</strong></td><td>2,00</td><td>50,00</td>
+</tr>
+<tr>
+  <td><input aria-label="Отметить Q1, Q2 IRLML6344TRPBF" type="checkbox"></td>
+  <td><b>Q1, Q2</b></td>
+  <td><a target="_blank" rel="noopener noreferrer" href="https://www.rcscomponents.kiev.ua/product/irlml6344trpbf_42697.html">IRLML6344TRPBF</a> <span>№ 42697</span><small>SOT-23 · N-MOSFET · 30 В · замена AO3400A</small></td>
+  <td>10</td><td><strong>13</strong></td><td>4,00</td><td>52,00</td>
+</tr>
+<tr>
+  <td><input aria-label="Отметить C9 100 мкФ · Hitano EHR101M25B" type="checkbox"></td>
+  <td><b>C9</b></td>
+  <td><a target="_blank" rel="noopener noreferrer" href="https://www.rcscomponents.kiev.ua/product/100uf-25v-ehr-6-3x11mm-ehr101m25b-hitano-elektrolitychnyi-kondensator_6694.html">100 мкФ · Hitano EHR101M25B</a> <span>№ 6694</span><small>25 В · 105 °C · Ø6,3 × 11 мм · шаг 2,5 мм</small></td>
+  <td>5</td><td><strong>25</strong></td><td>2,00</td><td>50,00</td>
+</tr>
+<tr>
+  <td><input aria-label="Отметить C1, C3 470 мкФ · Hitano EHR471M16BA" type="checkbox"></td>
+  <td><b>C1, C3</b></td>
+  <td><a target="_blank" rel="noopener noreferrer" href="https://www.rcscomponents.kiev.ua/product/470uf-16v-ehr-8x12mm-ehr471m16ba-hitano_54940.html">470 мкФ · Hitano EHR471M16BA</a> <span>№ 54940</span><small>16 В · 105 °C · Ø8 × 12 мм · шаг 3,5 мм</small></td>
+  <td>10</td><td><strong>18</strong></td><td>2,90</td><td>52,20</td>
+</tr>
+</tbody>
+<tfoot><tr><td></td><td colspan="2">Итого</td><td>95</td><td id="count">544</td><td></td><td id="sum">533,20</td>
+</tr></tfoot>
+</table>
+<p><b id="progress" aria-live="polite">Отмечено 0 из 9</b> · Галочки помогают сверять корзину и действуют до перезагрузки. Ссылки открывают карточки товаров.</p>
+<h2>Проверка комплекта</h2>
+<p>Количество для заказа учитывает минимальные партии и скидки. Для JS3 отдельно нужны 5 модулей YourCee ESP32-S3 N16R8 NANO с припаянными штырями и 10 розеток 1 × 20 с шагом 2,54 мм. Перед заказом плат проверьте межрядье 17,78 мм и распиновку на реальном модуле.</p>
+<p>Электролиты C1 и C3 выше исходных на 0,5 мм. Для Hitano EHR не подтверждён такой же низкий импеданс, как у Panasonic FR. На первой сборке проверьте посадку и пульсации питания при работе двигателя и сервопривода.</p>
+<details id="request"><summary>Запрос продавцу на украинском</summary>
+<textarea lang="uk" aria-label="Запит щодо наявності та вартості" readonly>Добрий день! Підкажіть, будь ласка, чи можна зібрати ці 9 позицій в одну посилку та яка буде остаточна вартість з урахуванням податків і доставки по Україні?
+
+№ 104889 — 330 Ом · Hitano — 200 шт.
+№ 82544 — 10 кОм · Yageo — 200 шт.
+№ 2259 — 100 нФ · Hitano — 40 шт.
+№ 72199 — 10 мкФ · Samsung — 10 шт.
+№ 28284 — SMBJ6.0A-TR — 13 шт.
+№ 1577 — SS14 — 25 шт.
+№ 42697 — IRLML6344TRPBF — 13 шт.
+№ 6694 — 100 мкФ · Hitano EHR101M25B — 25 шт.
+№ 54940 — 470 мкФ · Hitano EHR471M16BA — 18 шт.
+
+Для конденсаторів Hitano EHR471M16BA (№ 54940) прошу перевірити відстань між центрами виводів у наявній партії. Потрібно 3,5 мм. Підкажіть, будь ласка, також орієнтовну дату відправлення. Дякую!</textarea>
+<button id="copy" type="button">Скопировать запрос</button> <small id="status" role="status"></small></details>
+<footer><div>Модули, разъёмы и резерв R5–R7 исключены. <a href="https://www.rcscomponents.kiev.ua/modules.php?name=Content&amp;pa=showpage&amp;pid=89">Условия магазина, п. 5.1</a><br>Цены и остатки могут измениться. Проверьте сумму в счёте и отправку одной посылкой.</div><button onclick="window.print()">Печать / PDF</button></footer>
+</main>
+<script>
+const byId=id=>document.getElementById(id);
+function update(){
+ byId('progress').textContent='Отмечено '+document.querySelectorAll('tbody input:checked').length+' из '+document.querySelectorAll('tbody input[type=checkbox]').length;
+}
+document.addEventListener('change',update);
+window.addEventListener('pageshow',update);
+byId('copy').onclick=async()=>{
+ const txt=document.querySelector('textarea');
+ try{await navigator.clipboard.writeText(txt.value);byId('status').textContent='Запрос скопирован.'}
+ catch(e){txt.focus();txt.select();byId('status').textContent='Текст выделен. Нажмите ⌘C или Ctrl+C.'}
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+Designator*,Quantity*,Manufacturer Part Number*,Manufacturer,Package/Footprint,Description,Procurement Type,Customer Note
+"C2,C4,C5,C6",4,CL21B104KBCNNNC,Samsung,0805,100nF 50V X7R 10%,,
+"C7,C8",2,CL31B106KAHNNNE,Samsung,1206,10uF 25V X7R 10%,,
+D1,1,SMBJ6.0A,MDD,SMB,TVS unidirectional 6V 600W DO-214AA,,
+D2,1,SS14,KUU,SMA,Schottky 1A 40V DO-214AC,,
+"Q1,Q2",2,AO3400A,AOS,SOT-23,N-channel MOSFET 30V,,
+"R1,R3",2,RC0805FR-07330RL,Yageo,0805,330 Ohm 1% 0.125W,,
+"R2,R4,R9,R10",4,RC0805FR-0710KL,Yageo,0805,10 kOhm 1% 0.125W,,

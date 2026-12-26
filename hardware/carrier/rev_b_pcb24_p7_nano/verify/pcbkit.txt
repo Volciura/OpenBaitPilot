@@ -1,0 +1,24 @@
+   8.09s holding the device's 8 solids apart
+  13.78s measuring 271 pairs of its 169 solids
+Scenarios: empty (0 runs, 0 assertions)
+## The project's files and its device
+  info solids_near pcbkit.json: Frame comes within 0.5 mm of LockR 0.30 mm round (103.7, -81.5, -15.7), LockL 0.30 mm round (-14.2, -84.0, -10.9)
+  info solids_near pcbkit.json: LockL comes within 0.5 mm of NutL 0.05 mm round (-14.0, -83.3, -15.1), Frame 0.30 mm round (-14.2, -84.0, -10.9)
+  info solids_near pcbkit.json: LockR comes within 0.5 mm of NutR 0.05 mm round (104.0, -83.3, -15.1), Frame 0.30 mm round (103.7, -81.5, -15.7)
+  info solids_near pcbkit.json: NutL comes within 0.5 mm of LockL 0.05 mm round (-14.0, -83.3, -15.1)
+  info solids_near pcbkit.json: NutR comes within 0.5 mm of LockR 0.05 mm round (104.0, -83.3, -15.1)
+
+OpenBaitPilot-RevB.kicad_pcb (design rules): 0 errors, 4 warnings
+  Since the last check (78 h ago): no change.
+  Warnings by type: extra_footprint 4
+  4 findings:
+  warning extra_footprint: H2 is on the board and not in the schematic: Footprint H2 at (86.500, 28.500) mm
+  warning extra_footprint: H4 is on the board and not in the schematic: Footprint H4 at (86.500, 96.500) mm
+  warning extra_footprint: H1 is on the board and not in the schematic: Footprint H1 at (3.500, 28.500) mm
+  warning extra_footprint: H3 is on the board and not in the schematic: Footprint H3 at (3.500, 96.500) mm
+
+OpenBaitPilot-RevB.kicad_sch (electrical rules): 0 errors, 0 warnings
+  Since the last check (78 h ago): no change.
+  Not in the parts set, so not held to a card (32; `--json` says why): C5, J4, J9, J12, J13, J15, R5, R6, R7, U1, U2, C1, C2, C3, C4, J1, J2, J3, J7, J8, R1, R2, R3, R4, C6, C7, C8, C9, J16, JS3, R9, R10
+
+No errors.
