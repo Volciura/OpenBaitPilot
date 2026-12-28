@@ -1,0 +1,50 @@
+{
+  "radius_m": 2, "noise_m": 0.08,
+  "depth_p10_m": 1.2, "depth_p90_m": 4.2, "reference_q": 1,
+  "day": 120, "solar_deg": 35,
+  "water": {"c": 14, "quality": 1, "age_h": 0},
+  "weather": {
+    "quality": 1, "age_h": 0, "cloud": 0.25,
+    "wind": {"from_deg": 270, "speed_ms": 5, "air_c": 18, "persistence": 0.9}
+  },
+  "points": [
+    {
+      "id": "A", "x_m": 42, "y_m": 15, "access": "clear",
+      "coverage": 0.96, "depth_q": 1, "error_m": 1.6,
+      "depth_m": 1.8, "span_m": 0.13, "ring_p10_m": 1.7, "ring_p90_m": 2.5,
+      "bottom": {"center": 0.8, "p10": 0.24, "p90": 0.84, "quality": 0.9},
+      "vegetation": {"core": 0.05, "ring": 0.36, "quality": 0.9},
+      "thermal": {"delta_c": 1, "error_c": 0.25, "quality": 0.9, "age_h": 0},
+      "bank": {"toward_deg": 90, "distance_m": 8, "fetch_m": 100, "quality": 1}
+    },
+    {
+      "id": "B", "x_m": -18, "y_m": 33, "access": "clear",
+      "coverage": 0.96, "depth_q": 1, "error_m": 1.6,
+      "depth_m": 3.3, "span_m": 0.16, "ring_p10_m": 2.45, "ring_p90_m": 3.38,
+      "bottom": {"center": 0.23, "p10": 0.21, "p90": 0.85, "quality": 0.9},
+      "vegetation": {"core": 0.04, "ring": 0.4, "quality": 0.9},
+      "thermal": {"delta_c": -0.75, "error_c": 0.25, "quality": 0.9, "age_h": 0},
+      "bank": {"toward_deg": 270, "distance_m": 10, "fetch_m": 90, "quality": 1}
+    },
+    {
+      "id": "C", "x_m": 12, "y_m": 20, "access": "clear",
+      "coverage": 0.96, "depth_q": 1, "error_m": 1.6,
+      "depth_m": 2.5, "span_m": 0.11, "ring_p10_m": 2.36, "ring_p90_m": 2.61,
+      "bottom": {"center": 0.87, "p10": 0.8, "p90": 0.93, "quality": 0.9},
+      "vegetation": {"core": 0, "ring": 0, "quality": 0.9}
+    },
+    {
+      "id": "D", "x_m": 20, "y_m": 2, "access": "clear",
+      "coverage": 0.92, "depth_q": 1, "error_m": 1.6,
+      "depth_m": 2.2, "span_m": 0.14, "ring_p10_m": 2.16, "ring_p90_m": 2.52,
+      "bottom": {"center": 0.45, "p10": 0.2, "p90": 0.64, "quality": 0.7},
+      "vegetation": {"core": 0.02, "ring": 0.8, "quality": 0.95}
+    },
+    {
+      "id": "E", "x_m": 21, "y_m": 9, "access": "unknown",
+      "coverage": 0.93, "depth_q": 0.9, "error_m": 1.6,
+      "depth_m": 2, "span_m": 0.13, "ring_p10_m": 1.7, "ring_p90_m": 2.85,
+      "vegetation": {"core": 0.8, "ring": 0.86, "quality": 0.9}
+    }
+  ]
+}

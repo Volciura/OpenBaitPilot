@@ -1,0 +1,158 @@
+<div class="viz-dotted-background" id="obp-fishing-demo">
+  <style>
+    #obp-fishing-demo {padding: 14px 5px}
+    #obp-fishing-demo .obp-panel {
+      --ink:light-dark(#142b33,#e9f4f4); --sub:light-dark(#48616a,#a9c2c9);
+      --bg:light-dark(#fff,#14262f); --mat:light-dark(#f0f5f7,#203741);
+      --line:light-dark(#d5e0e4,#36505c); --action:light-dark(#06685d,#83decd);
+      --on-action:light-dark(#fff,#08352c); --tint:light-dark(#e0f6ee,#173f3d);
+      color:var(--ink); background:var(--bg); max-width:410px; margin:auto;
+      border:1px solid var(--line); border-radius:20px; overflow:hidden;
+      font:14px/1.4 -apple-system,BlinkMacSystemFont,"Roboto",sans-serif;
+      font-variant-numeric:tabular-nums;
+    }
+    #obp-fishing-demo .obp-panel * {box-sizing:border-box}
+    #obp-fishing-demo .obp-panel [hidden] {display:none}
+    #obp-fishing-demo .obp-head {padding:15px 16px;background:var(--mat)}
+    #obp-fishing-demo .obp-line {display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+    #obp-fishing-demo .obp-title {font-size:19px;font-weight:650;letter-spacing:-.3px}
+    #obp-fishing-demo .obp-muted {color:var(--sub);font-size:13px}
+    #obp-fishing-demo .obp-strong {font-size:16px;font-weight:600}
+    #obp-fishing-demo .obp-content {padding:16px;display:grid;gap:12px}
+    #obp-fishing-demo .obp-accent {color:var(--action);font-weight:600}
+    #obp-fishing-demo .obp-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    #obp-fishing-demo .obp-strip {background:var(--tint);padding:10px 12px;border-radius:10px}
+    #obp-fishing-demo button, #obp-fishing-demo input {
+      font:inherit; border:1px solid var(--line); border-radius:11px; color:var(--ink);
+      background:var(--bg); padding:10px 7px;min-height:45px; font-weight:500;
+    }
+    #obp-fishing-demo input {display:block;width:100%;font-size:16px;min-width:0;margin-top:4px}
+    #obp-fishing-demo button[aria-pressed=true] {border-color:var(--action);background:var(--tint);color:var(--action)}
+    #obp-fishing-demo button[aria-pressed=true]::before {content:"✓ "}
+    #obp-fishing-demo .obp-action {color:var(--on-action);background:var(--action);border-color:var(--action);width:100%;font-weight:600}
+    #obp-fishing-demo .obp-text {border:none;color:var(--action);background:transparent}
+    #obp-fishing-demo .obp-fields {display:flex;gap:10px;flex-wrap:wrap}
+    #obp-fishing-demo .obp-fields label {flex:1 1 124px;color:var(--sub);font-size:13px}
+    #obp-fishing-demo .obp-total {display:flex;gap:10px 20px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line)}
+    #obp-fishing-demo .obp-total b {display:block;font-size:19px;color:var(--ink)}
+    #obp-fishing-demo .obp-choice {display:grid;gap:10px}
+  </style>
+  <section class="obp-panel" aria-label="Рыбалка. Результат предыдущего завоза">
+    <header class="obp-head">
+      <div class="obp-line"><span class="obp-title">Рыбалка</span><span class="obp-accent">● В процессе</span></div>
+      <div class="obp-muted">Озеро № 2 · 2-й день · 06:42</div>
+    </header>
+    <div class="obp-content">
+      <div>
+        <div class="obp-line"><span class="obp-strong">Точка № 3</span><span>Удилище № 2</span></div>
+        <div class="obp-muted">Повторный завоз в 06:42</div>
+      </div>
+      <div id="obp-entry" class="obp-choice">
+        <div class="obp-strip">Предыдущая оснастка в воде с <b>02:10</b></div>
+        <div class="obp-strong">Чем закончилась ловля?</div>
+        <div class="obp-pair" role="group" aria-label="Результат">
+          <button type="button" data-result="catch">Поймал карпа</button>
+          <button type="button" data-result="lost">Сход</button>
+          <button type="button" data-result="miss">Холостая</button>
+          <button type="button" data-result="none">Без поклёвки</button>
+        </div>
+        <div class="obp-fields" id="obp-fields">
+          <label id="obp-weight-label">Вес, кг
+            <input id="obp-kg" inputmode="decimal" type="text" placeholder="Не взвешивал">
+          </label>
+          <label><span id="obp-time-label">Время поклёвки</span>
+            <input id="obp-time" type="time" min="02:10" max="06:42">
+          </label>
+        </div>
+        <div class="obp-muted" id="obp-hint">Оба поля можно оставить пустыми</div>
+        <div role="alert" id="obp-error" hidden></div>
+        <button type="button" class="obp-action" id="obp-save">Сохранить</button>
+        <div class="obp-pair">
+          <button type="button" id="obp-feed" class="obp-text">Только докорм</button>
+          <button type="button" id="obp-later" class="obp-text">Отметить позже</button>
+        </div>
+      </div>
+      <div id="obp-done" class="obp-choice" hidden>
+        <div class="obp-strip" id="obp-summary" aria-live="polite"></div>
+        <div class="obp-muted" id="obp-after"></div>
+        <button type="button" id="obp-edit">Изменить запись</button>
+      </div>
+      <div class="obp-total obp-muted" aria-live="polite">
+        <span>Поклёвок<b id="obp-bites">3</b></span>
+        <span>Карпов<b id="obp-catches">2</b></span>
+        <span>Самый крупный<b id="obp-max">5,2 кг</b></span>
+      </div>
+    </div>
+  </section>
+</div>
+<script>
+(() => {
+  const root = document.getElementById("obp-fishing-demo")
+  const get = name => root.querySelector("#obp-"+name)
+  const choices = [...root.querySelectorAll("button[data-result]")]
+  const kg = get("kg"), time = get("time")
+  const labels = {catch:"Карп",lost:"Сход",miss:"Холостая поклёвка",none:"Без поклёвки",feed:"Докорм без перезавоза",later:"Ожидает уточнения"}
+  const kilos = n => n.toLocaleString("ru-RU",{maximumFractionDigits:3})+" кг"
+  let choice = "", saved = null, editing = false
+  function draw() {
+    get("error").hidden = true
+    for (const b of choices) b.setAttribute("aria-pressed",String(choice===b.dataset.result))
+    get("entry").hidden = !!saved && !editing
+    get("done").hidden = !saved || editing
+    for (const key of ["fields","hint","save"]) get(key).hidden = !choice
+    get("weight-label").hidden = choice!=="catch"
+    get("time-label").textContent = choice==="none"?"Когда снасть вынута":"Время поклёвки"
+    get("hint").textContent = choice==="catch"?"Оба поля можно оставить пустыми":"Время можно уточнить позже"
+    const outcome = saved?.outcome
+    const bite = ["catch","lost","miss"].includes(outcome)
+    const caught = outcome==="catch"
+    get("bites").textContent = String(3+Number(bite))
+    get("catches").textContent = String(2+Number(caught))
+    get("max").textContent = kilos(Math.max(5.2,caught?saved.mass||0:0))
+    if (saved) {
+      const info = [labels[outcome]]
+      if (caught) info.push(saved.mass?kilos(saved.mass):"вес неизвестен")
+      if (saved.at) info.push(saved.at)
+      get("summary").textContent = info.join(" · ")
+      get("after").textContent = outcome==="feed"?"Удилище № 2 в воде с 02:10.":outcome==="later"?"Счётчики пока без изменений. Запись можно уточнить в журнале.":"Новая оснастка в воде с 06:42. Результат отнесён к завозу в 02:10."
+    }
+  }
+  function persist() {
+    window.openai?.setWidgetState?.({modelContent:null,privateContent:{saved,choice}}).catch(()=>{})
+  }
+  function restore(state) {
+    const data = state?.privateContent
+    choice = choices.some(b => b.dataset.result===data?.choice)?data.choice:""
+    editing = false
+    const s = data?.saved
+    saved = s && Object.keys(labels).includes(s.outcome) && (s.mass===null || Number.isFinite(s.mass)) && typeof s.at==="string" ? s : null
+    kg.value = saved?.mass?String(saved.mass).replace(".",","):""
+    time.value = saved?.at || ""
+    draw()
+  }
+  function commit(outcome) {
+    const skip = outcome==="feed" || outcome==="later"
+    const mass = outcome==="catch" && kg.value.trim() ? Number(kg.value.trim().replace(",",".")) : null
+    const badWeight = mass!==null && (!Number.isFinite(mass) || mass<=0)
+    if (badWeight || (!skip && !time.validity.valid)) {
+      get("error").textContent = badWeight?"Укажите положительный вес или оставьте поле пустым.":"Выберите время от 02:10 до 06:42."
+      get("error").hidden=false
+      return
+    }
+    if (!outcome) return
+    saved = {outcome,mass,at:skip?"":time.value}
+    editing = false
+    draw()
+    persist()
+  }
+  choices.forEach(b => b.onclick=()=>{choice=b.dataset.result;draw()})
+  get("save").onclick=()=>commit(choice)
+  get("feed").onclick=()=>commit("feed")
+  get("later").onclick=()=>commit("later")
+  get("edit").onclick=()=>{editing=true;draw()}
+  restore(window.openai?.widgetState)
+  window.addEventListener("openai:set_globals",({detail})=>{
+    if (detail?.globals && "widgetState" in detail.globals) restore(detail.globals.widgetState)
+  })
+})()
+</script>

@@ -1,0 +1,105 @@
+<div id="carpspot-preview">
+  <h3>Четыре участка одного сектора</h3>
+  <div class="text-small text-muted">Модельный пример · баллы из 100</div>
+  <div class="viz-controls" style="margin-block:1em">
+    <label class="form-label">Сезон и вода
+      <select class="form-select" id="carp-season">
+        <option value="spring">Конец апреля · 14 °C</option>
+        <option value="warm">Июль · 21 °C</option>
+        <option value="hot">Июль · 28 °C</option>
+        <option value="close">Начало сентября · 14 °C</option>
+        <option value="autumn">Октябрь · 12 °C</option>
+      </select>
+    </label>
+    <label class="form-label">Данные для расчёта
+      <select class="form-select" id="carp-mode">
+        <option value="full">Все слои · ветер с запада</option>
+        <option value="west">Без местной ΔT · с запада</option>
+        <option value="east">Без местной ΔT · с востока</option>
+        <option value="offline">Без прогноза · есть местная ΔT</option>
+        <option value="depth">Глубина и календарь</option>
+      </select>
+    </label>
+  </div>
+  <label class="form-check form-switch">
+    <input id="carp-dark" class="form-check-input" type="checkbox">
+    <span class="form-check-label">Ночь</span>
+  </label>
+  <div id="carp-note" class="text-small text-muted" style="margin-block:.5em 1em"></div>
+  <table class="table table-sm tabular-nums">
+    <thead><tr><th>Точка</th><th class="text-end">Приоритет</th><th class="text-end">Полнота</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div aria-live="polite" id="carp-choice" style="margin-top:.7em"></div>
+</div>
+<script>
+(() => {
+  const root = document.getElementById("carpspot-preview")
+  const season = root.querySelector("#carp-season")
+  const mode = root.querySelector("#carp-mode")
+  const night = root.querySelector("#carp-dark")
+  const scenarios = {"spring":{"full":[{"rows":[["A",1.8,83.5958,91.922],["B",3.3,68.3548,91.56],["D",2.2,59.5327,76.36],["C",2.5,24.2048,82.56]],"rivals":[],"weights":[]},{"rows":[["A",1.8,83.3652,91.922],["B",3.3,69.6941,91.56],["D",2.2,60.3409,76.36],["C",2.5,25.6139,82.56]],"rivals":[],"weights":[]}],"west":[{"rows":[["A",1.8,82.5246,86.1797],["B",3.3,70.1548,82.56],["D",2.2,59.5327,76.36],["C",2.5,24.2048,82.56]],"rivals":["B"],"weights":[]},{"rows":[["A",1.8,82.294,86.1797],["B",3.3,71.4941,82.56],["D",2.2,60.3409,76.36],["C",2.5,25.6139,82.56]],"rivals":["B"],"weights":[]}],"east":[{"rows":[["A",1.8,80.7148,82.56],["B",3.3,71.7924,85.8353],["D",2.2,59.5327,76.36],["C",2.5,24.2048,82.56]],"rivals":["B","D"],"weights":[]},{"rows":[["A",1.8,80.4842,82.56],["B",3.3,73.1317,85.8353],["D",2.2,60.3409,76.36],["C",2.5,25.6139,82.56]],"rivals":["B","D"],"weights":[]}],"offline":[{"rows":[["A",1.8,83.3797,91.56],["B",3.3,68.7844,91.56],["D",2.2,59.8358,76.36],["C",2.5,24.6942,82.56]],"rivals":[],"weights":[]},{"rows":[["A",1.8,83.1842,91.56],["B",3.3,69.6941,91.56],["D",2.2,60.3409,76.36],["C",2.5,25.6139,82.56]],"rivals":[],"weights":[]}],"depth":[{"rows":[["A",1.8,47.0769,42.24],["B",3.3,38.8001,42.24],["D",2.2,34.0106,40.48],["C",2.5,20.7258,42.24]],"rivals":["B","D","C"],"weights":[]},{"rows":[["A",1.8,47.0769,42.24],["B",3.3,38.8001,42.24],["D",2.2,34.0106,40.48],["C",2.5,20.7258,42.24]],"rivals":["B","D","C"],"weights":[]}]},"warm":{"full":[{"rows":[["B",3.3,78.544,91.56],["A",1.8,75.7995,91.922],["D",2.2,59.5679,76.36],["C",2.5,28.4534,82.56]],"rivals":["A","D"],"weights":[]},{"rows":[["B",3.3,78.544,91.56],["A",1.8,75.7995,91.922],["D",2.2,59.5679,76.36],["C",2.5,28.4534,82.56]],"rivals":["A","D"],"weights":[]}],"west":[{"rows":[["B",3.3,78.844,82.56],["A",1.8,75.621,86.1797],["D",2.2,59.5679,76.36],["C",2.5,28.4534,82.56]],"rivals":["A","D"],"weights":[]},{"rows":[["B",3.3,78.844,82.56],["A",1.8,75.621,86.1797],["D",2.2,59.5679,76.36],["C",2.5,28.4534,82.56]],"rivals":["A","D"],"weights":[]}],"east":[{"rows":[["B",3.3,79.1169,85.8353],["A",1.8,75.3194,82.56],["D",2.2,59.5679,76.36],["C",2.5,28.4534,82.56]],"rivals":["A","D"],"weights":[]},{"rows":[["B",3.3,79.1169,85.8353],["A",1.8,75.3194,82.56],["D",2.2,59.5679,76.36],["C",2.5,28.4534,82.56]],"rivals":["A","D"],"weights":[]}],"offline":[{"rows":[["B",3.3,78.544,91.56],["A",1.8,75.7694,91.56],["D",2.2,59.5679,76.36],["C",2.5,28.4534,82.56]],"rivals":["A","D"],"weights":[]},{"rows":[["B",3.3,78.544,91.56],["A",1.8,75.7694,91.56],["D",2.2,59.5679,76.36],["C",2.5,28.4534,82.56]],"rivals":["A","D"],"weights":[]}],"depth":[{"rows":[["B",3.3,43.945,42.24],["A",1.8,43.4616,42.24],["D",2.2,33.4695,40.48],["C",2.5,22.7134,42.24]],"rivals":["A","D","C"],"weights":[]},{"rows":[["B",3.3,43.945,42.24],["A",1.8,43.4616,42.24],["D",2.2,33.4695,40.48],["C",2.5,22.7134,42.24]],"rivals":["A","D","C"],"weights":[]}]},"hot":{"full":[{"rows":[["B",3.3,81.9445,91.56],["A",1.8,71.0084,91.922],["D",2.2,58.6206,76.36],["C",2.5,28.1078,82.56]],"rivals":[],"weights":[]},{"rows":[["B",3.3,80.644,91.56],["A",1.8,72.4384,91.922],["D",2.2,59.5679,76.36],["C",2.5,28.4534,82.56]],"rivals":["A"],"weights":[]}],"west":[{"rows":[["B",3.3,80.1445,82.56],["A",1.8,72.0795,86.1797],["D",2.2,58.6206,76.36],["C",2.5,28.1078,82.56]],"rivals":["A","D"],"weights":[]},{"rows":[["B",3.3,78.844,82.56],["A",1.8,73.5095,86.1797],["D",2.2,59.5679,76.36],["C",2.5,28.4534,82.56]],"rivals":["A","D"],"weights":[]}],"east":[{"rows":[["B",3.3,78.5069,85.8353],["A",1.8,73.8894,82.56],["D",2.2,58.6206,76.36],["C",2.5,28.1078,82.56]],"rivals":["A","D"],"weights":[]},{"rows":[["B",3.3,77.2063,85.8353],["A",1.8,75.3194,82.56],["D",2.2,59.5679,76.36],["C",2.5,28.4534,82.56]],"rivals":["A","D"],"weights":[]}],"offline":[{"rows":[["B",3.3,81.5252,91.56],["A",1.8,71.6711,91.56],["D",2.2,58.9588,76.36],["C",2.5,28.2552,82.56]],"rivals":[],"weights":[]},{"rows":[["B",3.3,80.644,91.56],["A",1.8,72.6194,91.56],["D",2.2,59.5679,76.36],["C",2.5,28.4534,82.56]],"rivals":["A"],"weights":[]}],"depth":[{"rows":[["B",3.3,43.945,42.24],["A",1.8,43.4616,42.24],["D",2.2,33.4695,40.48],["C",2.5,22.7134,42.24]],"rivals":["A","D","C"],"weights":[]},{"rows":[["B",3.3,43.945,42.24],["A",1.8,43.4616,42.24],["D",2.2,33.4695,40.48],["C",2.5,22.7134,42.24]],"rivals":["A","D","C"],"weights":[]}]},"close":{"full":[{"rows":[["B",3.3,77.6191,91.56],["A",1.8,77.5907,91.922],["D",2.2,59.1852,76.36],["C",2.5,28.3403,82.56]],"rivals":["A","D"],"weights":["A"]},{"rows":[["B",3.3,79.0054,91.56],["A",1.8,75.9626,91.922],["D",2.2,58.0126,76.36],["C",2.5,27.7934,82.56]],"rivals":["A"],"weights":["A"]}],"west":[{"rows":[["B",3.3,79.4191,82.56],["A",1.8,76.5196,86.1797],["D",2.2,59.1852,76.36],["C",2.5,28.3403,82.56]],"rivals":["A","D"],"weights":[]},{"rows":[["B",3.3,80.8054,82.56],["A",1.8,74.8915,86.1797],["D",2.2,58.0126,76.36],["C",2.5,27.7934,82.56]],"rivals":["A","D"],"weights":[]}],"east":[{"rows":[["B",3.3,81.0567,85.8353],["A",1.8,74.7097,82.56],["D",2.2,59.1852,76.36],["C",2.5,28.3403,82.56]],"rivals":["A","D"],"weights":[]},{"rows":[["B",3.3,82.443,85.8353],["A",1.8,73.0816,82.56],["D",2.2,58.0126,76.36],["C",2.5,27.7934,82.56]],"rivals":["A"],"weights":[]}],"offline":[{"rows":[["B",3.3,78.1018,91.56],["A",1.8,76.8708,91.56],["D",2.2,58.8205,76.36],["C",2.5,28.1976,82.56]],"rivals":["A"],"weights":["A"]},{"rows":[["B",3.3,79.0054,91.56],["A",1.8,75.7816,91.56],["D",2.2,58.0126,76.36],["C",2.5,27.7934,82.56]],"rivals":["A"],"weights":[]}],"depth":[{"rows":[["B",3.3,45.318,42.24],["A",1.8,41.8952,42.24],["D",2.2,32.3807,40.48],["C",2.5,22.2514,42.24]],"rivals":["A","D","C"],"weights":[]},{"rows":[["B",3.3,45.318,42.24],["A",1.8,41.8952,42.24],["D",2.2,32.3807,40.48],["C",2.5,22.2514,42.24]],"rivals":["A","D","C"],"weights":[]}]},"autumn":{"full":[{"rows":[["B",3.3,79.9987,91.56],["A",1.8,74.5951,91.922],["D",2.2,56.8719,76.36],["C",2.5,27.0732,82.56]],"rivals":["A"],"weights":[]},{"rows":[["B",3.3,81.1603,91.56],["A",1.8,72.512,91.922],["D",2.2,54.8728,76.36],["C",2.5,25.5161,82.56]],"rivals":[],"weights":[]}],"west":[{"rows":[["B",3.3,81.7987,82.56],["A",1.8,73.524,86.1797],["D",2.2,56.8719,76.36],["C",2.5,27.0732,82.56]],"rivals":["A"],"weights":[]},{"rows":[["B",3.3,82.9603,82.56],["A",1.8,71.4409,86.1797],["D",2.2,54.8728,76.36],["C",2.5,25.5161,82.56]],"rivals":["A"],"weights":[]}],"east":[{"rows":[["B",3.3,83.4364,85.8353],["A",1.8,71.7142,82.56],["D",2.2,56.8719,76.36],["C",2.5,27.0732,82.56]],"rivals":["A"],"weights":[]},{"rows":[["B",3.3,84.598,85.8353],["A",1.8,69.631,82.56],["D",2.2,54.8728,76.36],["C",2.5,25.5161,82.56]],"rivals":["A"],"weights":[]}],"offline":[{"rows":[["B",3.3,80.4474,91.56],["A",1.8,73.7033,91.56],["D",2.2,56.2252,76.36],["C",2.5,26.6056,82.56]],"rivals":["A"],"weights":[]},{"rows":[["B",3.3,81.1603,91.56],["A",1.8,72.331,91.56],["D",2.2,54.8728,76.36],["C",2.5,25.5161,82.56]],"rivals":[],"weights":[]}],"depth":[{"rows":[["B",3.3,46.5995,42.24],["A",1.8,39.9533,42.24],["D",2.2,30.6616,40.48],["C",2.5,21.0553,42.24]],"rivals":["A","D","C"],"weights":[]},{"rows":[["B",3.3,46.5995,42.24],["A",1.8,39.9533,42.24],["D",2.2,30.6616,40.48],["C",2.5,21.0553,42.24]],"rivals":["A","D","C"],"weights":[]}]}}
+  const spots = {A:"Верхняя бровка", B:"Нижняя бровка", C:"Однородное дно", D:"Окно в траве"}
+  const format = n => n.toLocaleString("ru-RU", {minimumFractionDigits:1,maximumFractionDigits:1})
+  const valid = (field, value) => [...field.options].some(o => o.value === value)
+  function draw() {
+    const sample = scenarios[season.value][mode.value][Number(night.checked)]
+    const rows = root.querySelector("tbody")
+    rows.replaceChildren()
+    const temp = {spring:14,warm:21,hot:28,close:14,autumn:12}[season.value]
+    root.querySelector("#carp-note").textContent = ({
+      depth:"Температура воды и погода исключены",
+      offline:"Только замеры у датчика и положение Солнца"
+    })[mode.value] || "Воздух " + (temp+4) + " °C · ветер 5 м/с · облачность 25 %"
+    for (const [id,z,score,support] of sample.rows) {
+      const tr = rows.insertRow()
+      const name = tr.insertCell()
+      const title = document.createElement("div")
+      title.textContent = id+" · "+format(z)+" м"
+      const label = document.createElement("div")
+      label.className = "text-muted text-small"
+      label.textContent = spots[id]
+      name.append(title,label)
+      const rank = tr.insertCell()
+      rank.className = "text-end"
+      rank.style.width = "38%"
+      rank.textContent = format(score)
+      const track = document.createElement("div")
+      track.className = "progress"
+      track.setAttribute("aria-hidden","true")
+      const bar = document.createElement("div")
+      bar.className = "progress-bar"
+      bar.style.width = score+"%"
+      bar.style.backgroundColor = "var(--viz-series-1)"
+      track.append(bar)
+      rank.append(track)
+      const coverage = tr.insertCell()
+      coverage.className = "text-end"
+      coverage.textContent = format(support)
+    }
+    const leader = sample.rows[0][0]
+    root.querySelector("#carp-choice").textContent = sample.weights.length
+      ? "Выбор между "+[leader,...sample.weights].join(" и ")+" зависит от весов."
+      : sample.rivals.length
+      ? "По баллам лидирует "+leader+". При уточнении данных её могут догнать "+sample.rivals.join(", ")+"."
+      : "Первой стоит проверить точку "+leader+"."
+  }
+  function restore(state) {
+    const saved = state?.modelContent
+    season.value = valid(season,saved?.season) ? saved.season : "spring"
+    mode.value = valid(mode,saved?.mode) ? saved.mode : "full"
+    night.checked = saved?.night === true
+    draw()
+  }
+  for (const field of [season,mode,night]) {
+    field.addEventListener("change", () => {
+      draw()
+      window.openai?.setWidgetState?.({modelContent:{season:season.value,mode:mode.value,night:night.checked},privateContent:null}).catch(() => {})
+    })
+  }
+  window.addEventListener("openai:set_globals", ({detail}) => {
+    if (detail?.globals && "widgetState" in detail.globals) restore(detail.globals.widgetState)
+  })
+  restore(window.openai?.widgetState)
+})()
+</script>

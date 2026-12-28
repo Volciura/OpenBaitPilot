@@ -8,7 +8,7 @@ STM32F407VGT6 / DevEBox, HAL, STM32CubeIDE. Текущая прошивка ра
 
 - [Документация проекта](OpenBaitPilot_Codex_Docs/README.md)
 - [P7 Nano · заказанная версия с ESP32-S3 Nano](hardware/carrier/rev_b_pcb24_p7_nano/README.md) · [Gerber, BOM и CPL для NextPCB](hardware/carrier/rev_b_pcb24_p7_nano/nextpcb_rev0_smd5/README.md)
-- [Плата Rev B · PCB24 P5, заказ и самостоятельная сборка](hardware/carrier/README.md)
+- [Плата Rev B · PCB24 P6, заказ и самостоятельная сборка](hardware/carrier/README.md)
 - [Комплект для 3D-печати корпусов автопилота и компаса](hardware/OpenBaitPilot-P5-BNO086-print.zip) · [Направляющие P5](hardware/carrier/rev_b_pcb24/case/slide/README.md) · [Компас BNO086](hardware/compass/README.md)
 - [GPS и Power Module: подключение, конфигурация, проверка](docs/GPS_POWER_IMPLEMENTATION.md)
 - [RC и телеметрия](docs/RC_TELEMETRY_IMPLEMENTATION.md)
@@ -31,6 +31,8 @@ cc -std=c11 -Wall -Wextra -Werror -fsanitize=undefined -ICore/Inc tests/test_rc_
 
 - [Реализация, подключения и испытания](docs/AUTOPILOT_IMPLEMENTATION.md)
 - [Настройки и действующий протокол Android](docs/AUTOPILOT_ANDROID_SETTINGS.md)
+- [Рыбалка в Android, перенос точек и статистика](docs/FISHING_JOURNAL.md) · [События с microSD](docs/FISHING_PROTOCOL.md)
+- [CarpSpot AI в Android и примеры экранов](docs/CARPSPOT_ANDROID.md) · [Модель](docs/CARPSPOT_MODEL.md) · [Поправка по истории места](docs/CARPSPOT_HISTORY.md)
 - [Навигация STM32, защита лески и Smart Scan](docs/SMART_NAVIGATION.md). Профиль действует до перезапуска. Для изменения откройте «Навигация STM32» в Android при SWC=Save. Старый START_SCAN по четырём углам доступен без профиля глубин.
 - [Выгрузка с microSD для анализа на ПК](docs/BOAT_LOGS.md). В Android откройте «Настройки → Автопилот → Логи автопилота», нажмите «Скачать все логи для ПК» и после завершения «Сохранить ZIP для ПК». Для отдельного экспорта CSV есть упрощённая загрузка телеметрии.
 - [Black Box для P7 Nano и воспроизведение на ПК](docs/BLACK_BOX.md). Для примера запустите `sh tools/blackbox/run.sh demo example-trips` и откройте `example-trips/delivery/view.html`.

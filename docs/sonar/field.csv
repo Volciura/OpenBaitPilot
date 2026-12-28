@@ -1,0 +1,1 @@
+site_id,run_id,log_file,start_utc,end_utc,settings_id,frequency_khz,lat_deg,lon_deg,position_error_m,speed_m_s,heading_deg,motor_state,draft_cm,surface_to_bed_cm,method_id,substrate,probe1_cm,probe2_cm,probe3_cm,probe_limit_cm,sinker1_cm,sinker2_cm,sinker3_cm,weed_cover_pct,weed_height_cm,evidence_file,notes
