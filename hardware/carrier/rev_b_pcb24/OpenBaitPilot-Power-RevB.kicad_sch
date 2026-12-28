@@ -7,7 +7,7 @@
   (title_block
     (title "Питание и выходы")
     (date "2026-12-21")
-    (rev "B / PCB24 P5")
+    (rev "B / PCB24 P6")
     (company "OpenBaitPilot")
     (comment 1 "Несущая плата DevEBox STM32F407, ESP32-C3 Pro Mini и съёмный ESP32-S3.")
     (comment 2 "Проверить размеры и распиновку JS3 на полученном модуле.")

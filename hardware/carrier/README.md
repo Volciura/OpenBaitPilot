@@ -6,20 +6,24 @@
 
 [Отдельный проект P7](rev_b_pcb24_p7_nano/README.md) рассчитан на съёмную YourCee N16R8 Nano с двумя рядами по 20 штырей. Размер платы 90 × 100 мм, корпуса с рамкой 138 × 114 × 50,4 мм. У P7 свои основание, крышка и рамка. Корпус компаса остаётся прежним.
 
-**Перед заказом** приложите модуль к [шаблону A4 при 100 %](rev_b_pcb24_p7_nano/OpenBaitPilot-RevB-PCB24-P7-1to1.pdf). Межрядье 17,78 мм оценено по фото. Сверьте вход 5 В на площадке 38 и землю на 7, 20, 29 и 40. [Схема P7](rev_b_pcb24_p7_nano/OpenBaitPilot-RevB-PCB24-P7-Schematic.pdf) · [Спецификация](rev_b_pcb24_p7_nano/BOM.md) · [Проверка зазоров](rev_b_pcb24_p7_nano/case/fit.txt) · [Три STL для печати](rev_b_pcb24_p7_nano/case/slide/OpenBaitPilot-P7-Slide-print.zip)
+**Прошивка STM32 теперь рассчитана на P7.** [Порядок первого запуска](../../OpenBaitPilot_Codex_Docs/02_CUBEMX_PINOUT.md) · [Сигналы P7](rev_b_pcb24_p7_nano/signals.csv) · [Разъёмы P7](rev_b_pcb24_p7_nano/Connector_Pinout_RevB.csv).
 
-## P5 под ESP32-S3 N16R8 weld с двумя рядами по 22 штыря
+**Перед установкой S3** приложите модуль к [шаблону A4 при 100 %](rev_b_pcb24_p7_nano/OpenBaitPilot-RevB-PCB24-P7-1to1.pdf). Межрядье 17,78 мм оценено по фото. Сверьте вход 5 В на площадке 38 и землю на 7, 20, 29 и 40. [Схема P7](rev_b_pcb24_p7_nano/OpenBaitPilot-RevB-PCB24-P7-Schematic.pdf) · [Спецификация](rev_b_pcb24_p7_nano/BOM.md) · [Проверка зазоров](rev_b_pcb24_p7_nano/case/fit.txt) · [Три STL для печати](rev_b_pcb24_p7_nano/case/slide/OpenBaitPilot-P7-Slide-print.zip)
 
-Для заказа и сборки используйте **Rev B · PCB24 P5**. Проект KiCad и все файлы выпуска находятся в [rev_b_pcb24](rev_b_pcb24/README.md). На лицевой стороне платы должна быть надпись «OpenBaitPilot B / PCB24 P5».
+## P6 под ESP32-S3 N16R8 weld с двумя рядами по 22 штыря
+
+Для заказа и сборки используйте **Rev B · PCB24 P6**. Проект KiCad и все файлы выпуска находятся в [rev_b_pcb24](rev_b_pcb24/README.md). На лицевой стороне платы должна быть надпись «OpenBaitPilot B / PCB24 P6».
+
+В P6 питание 3,3 В идёт напрямую от DevEBox к контакту 1 разъёма J13. На ранее изготовленных P5 требуется перемычка R8. Размеры платы, крепёж и положение разъёмов не изменились, поэтому для P6 подходит корпус P5.
 
 | Задача | Файлы |
 |---|---|
-| Заказать пять плат без компонентов | [Gerber и сверловка](rev_b_pcb24/fabrication/OpenBaitPilot-RevB-PCB24-P5-PCB-only.zip) · [Письмо изготовителю](rev_b_pcb24/fabrication/PCB24-UA.txt) |
-| Проверить посадку модулей | [Шаблон 1:1 для A4](rev_b_pcb24/OpenBaitPilot-RevB-PCB24-P5-1to1.pdf) · [Верх](rev_b_pcb24/verify/top.png) · [Низ](rev_b_pcb24/verify/bottom.png) |
+| Заказать пять плат без компонентов | [Gerber и сверловка](rev_b_pcb24/fabrication/OpenBaitPilot-RevB-PCB24-P6-PCB-only.zip) · [Письмо изготовителю](rev_b_pcb24/fabrication/PCB24-UA.txt) |
+| Проверить посадку модулей | [Шаблон 1:1 для A4](rev_b_pcb24/OpenBaitPilot-RevB-PCB24-P6-1to1.pdf) · [Верх](rev_b_pcb24/verify/top.png) · [Низ](rev_b_pcb24/verify/bottom.png) |
 | Напечатать оба корпуса и крепления | [Общий ZIP для печати](../OpenBaitPilot-P5-BNO086-print.zip) · [Монтаж на направляющие](rev_b_pcb24/case/slide/README.md) · [Корпус P5 без направляющих](rev_b_pcb24/case/README.md) |
 | Закрепить компас BNO086 под крышкой кораблика | [Съёмный корпус и монтаж](../compass/README.md) · [Три STL для печати](../compass/OpenBaitPilot-BNO086-print.zip) · [Шаблон 1:1](../compass/fit-A4.svg) |
 | Собрать плату | [Спецификация](rev_b_pcb24/BOM.md) · [Электроника на 5 плат без разъёмов и модулей](rev_b_pcb24/electronics-5.csv) |
-| Проверить подключение | [Схема](rev_b_pcb24/OpenBaitPilot-RevB-PCB24-P5-Schematic.pdf) · [Контакты разъёмов](rev_b_pcb24/Connector_Pinout_RevB.csv) · [Сигналы](rev_b_pcb24/signals.csv) |
+| Проверить подключение | [Схема](rev_b_pcb24/OpenBaitPilot-RevB-PCB24-P6-Schematic.pdf) · [Контакты разъёмов](rev_b_pcb24/Connector_Pinout_RevB.csv) · [Сигналы](rev_b_pcb24/signals.csv) |
 
 J1 подаёт системные 5 В напрямую на STM32, ESP32-C3, ESP32-S3 и лидар. На J2 подают стабилизированные 5 В. Бункер и эхолот делят лимит 3 А. Питание эхолота проходит через D2. Аккумуляторный вход J3 питает только фару. Плюсы J1, J2 и J3 должны оставаться раздельными.
 
@@ -36,6 +40,6 @@ J1 подаёт системные 5 В напрямую на STM32, ESP32-C3, E
 
 Перед подключением USB обесточьте плату и снимите нужный модуль. При испытаниях с отключённым J1 или J2 исключите подпитку через линии UART.
 
-**Прошивку проводного прототипа перед установкой STM32 нужно адаптировать.** На P5 у ESP32-C3 выделены PC6 и PC7, у габаритов PE10, у измерения напряжения PC0. Старая прошивка может включить выход PC7 навстречу TX модуля. [connections.csv](connections.csv) описывает действующий проводной прототип. Все подключения P5 приведены в таблицах выше.
+[connections.csv](connections.csv) описывает прежний проводной прототип. Старую прошивку с выходом габаритов на PC7 нельзя запускать с подключённой C3 на P7. Для сборки P7 используйте таблицы из раздела P7.
 
 Предыдущие исходники v0.5 и Rev B доступны в [истории Git](https://github.com/Volciura/OpenBaitPilot/tree/8a57d878e99b46999e903f011a0d00d84c782672/hardware/carrier). Проверка P5 выполняется независимо от них.

@@ -2,4 +2,4 @@ TopSilk minimum stroke 0.15 mm
 BotSilk minimum stroke 0.15 mm
 Plated_Drill.drl 269 holes, tools (um) [(300, 46), (400, 5), (500, 9), (600, 11), (800, 6), (1000, 182), (1300, 10)]
 NoPlated_Drill.drl 4 holes, tools (um) [(3200, 4)]
-PASS OpenBaitPilot-RevB-PCB24-P5-PCB-only.zip b4b62b1283608412dbe78268fa89100d26bc035473ff648626b7bdfc5d58c8d5
+PASS OpenBaitPilot-RevB-PCB24-P6-PCB-only.zip f179dd04c5c0cb9a6a817cfb7b7333c269b02861282c12a3b3eedbd4cb9ca278

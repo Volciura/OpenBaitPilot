@@ -7,7 +7,7 @@
   (title_block
     (title "OpenBaitPilot - контроллер и интерфейсы")
     (date "2026-12-21")
-    (rev "B / PCB24 P5")
+    (rev "B / PCB24 P6")
     (company "OpenBaitPilot")
     (comment 1 "Несущая плата DevEBox STM32F407, ESP32-C3 Pro Mini и съёмный ESP32-S3.")
     (comment 2 "Проверить размеры и распиновку JS3 на полученном модуле.")
@@ -2178,51 +2178,6 @@
     (uuid "716ff9e1-e5f2-41f4-95ee-74d4886f4107")
   )
   (symbol
-    (lib_id "Device:R")
-    (at 308.61 130.81 90)
-    (unit 1)
-    (exclude_from_sim no)
-    (in_bom yes)
-    (on_board yes)
-    (dnp no)
-    (uuid "2924ebb2-de80-4bfc-8f85-15e4c1afa152")
-    (property "Reference" "R8" (at 308.61 125.73 90) (effects (font (size 1.27 1.27))))
-    (property "Value" "0R" (at 308.61 135.89 90) (effects (font (size 1.27 1.27))))
-    (property "Footprint" "Resistor_SMD:R_0805_2012Metric"
-      (at 308.61 132.588 0)
-      (effects (font (size 1.27 1.27)) (hide yes))
-    )
-    (property "Datasheet" "" (at 308.61 130.81 90) (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "Description" "Resistor" (at 308.61 130.81 90) (effects (font (size 1.27 1.27)) (hide yes)))
-    (pin "1" (uuid "c0707005-c106-42af-b75c-1f85b7ecf43d"))
-    (pin "2" (uuid "f850c863-d847-4f48-9d9c-32aea44b9e8e"))
-    (instances (project "OpenBaitPilot-RevB" (path "/515b8c24-dcc7-4311-824b-d1c280a26bde" (reference "R8") (unit 1))))
-  )
-  (wire
-    (pts (xy 304.8 130.81) (xy 299.72 130.81))
-    (stroke (width 0) (type default))
-    (uuid "069fd818-770b-4853-91b9-a0d5c105006b")
-  )
-  (global_label "+3V3"
-    (shape bidirectional)
-    (at 299.72 130.81 180)
-    (effects (font (size 1.27 1.27)) (justify right))
-    (uuid "831e027d-e92b-405b-875b-48dcb2edefad")
-    (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 299.72 130.81 0) (effects (font (size 1.27 1.27)) (hide yes)))
-  )
-  (wire
-    (pts (xy 312.42 130.81) (xy 317.5 130.81))
-    (stroke (width 0) (type default))
-    (uuid "c12c55b0-b7bc-490d-ae22-614c210efed6")
-  )
-  (global_label "V_IMU"
-    (shape bidirectional)
-    (at 317.5 130.81 0)
-    (effects (font (size 1.27 1.27)) (justify left))
-    (uuid "32d0fef0-04f4-4bb1-8181-f024d1079dc8")
-    (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 317.5 130.81 0) (effects (font (size 1.27 1.27)) (hide yes)))
-  )
-  (symbol
     (lib_id "Connector_Generic:Conn_01x04")
     (at 386.08 149.86 0)
     (unit 1)
@@ -2259,7 +2214,7 @@
     (stroke (width 0) (type default))
     (uuid "10be80ec-59f0-4185-8e75-014fb39a2342")
   )
-  (global_label "V_IMU"
+  (global_label "+3V3"
     (shape bidirectional)
     (at 370.84 147.32 180)
     (effects (font (size 1.27 1.27)) (justify right))
@@ -2328,7 +2283,7 @@
     (stroke (width 0) (type default))
     (uuid "52ec415a-d7a8-44b7-acac-fd1a18200e6c")
   )
-  (global_label "V_IMU"
+  (global_label "+3V3"
     (shape bidirectional)
     (at 287.02 154.94 180)
     (effects (font (size 1.27 1.27)) (justify right))
@@ -2362,7 +2317,7 @@
       (project "OpenBaitPilot-RevB" (path "/515b8c24-dcc7-4311-824b-d1c280a26bde" (reference "#PWR002") (unit 1)))
     )
   )
-  (text "R8 установлен: 3,3 В от U1 на вход 3V3 модуля BNO.\nНа модуле Qwiic уже предусмотрены подтяжки I2C."
+  (text "J13.1 получает 3,3 В от U1 напрямую.\nНа модуле Qwiic уже предусмотрены подтяжки I2C."
     (at 281 178 0)
     (effects (font (size 1.35 1.35)) (justify left top))
     (uuid "aeb5e798-004b-4a77-8d99-55beae83feae")

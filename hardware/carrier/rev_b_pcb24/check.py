@@ -101,12 +101,14 @@ def check_board(board, signals):
         if ref[1] == "U1":
             require([net for pin,net in pins if pin == "5V"] == ["+5V_SYS"]*2,
                     "Both DevEBox 5V pins must be on the system supply")
+            require([net for pin, net in pins if pin == "3V3"] == ["+3V3"] * 4,
+                    "Check all four DevEBox 3V3 pads")
         parts[ref[1]] = dict(pins)
-    require(not ({"F1", "R11", "J17"} & parts.keys()), "Unexpected old component in P5")
-    require("OpenBaitPilot B / PCB24 P5" in board, "Wrong board revision")
+    require(not ({"F1", "R8", "R11", "J17"} & parts.keys()), "Unexpected old component in P6")
+    require("OpenBaitPilot B / PCB24 P6" in board, "Wrong board revision")
     require(not any(r.startswith("JP") for r in parts), "Unexpected power jumper")
     require(all('"' + name + '"' not in board for name in
-                ("+5V_STM", "+5V_ESP", "+5V_S3", "+5V_LIDAR", "SONAR_LINK")),
+                ("+5V_STM", "+5V_ESP", "+5V_S3", "+5V_LIDAR", "SONAR_LINK", "V_IMU")),
             "Old jumper net remains")
     for ref in ("J9", "J13", "J15"):
         part = next(p for p in blocks(board, "footprint") if f'"Reference" "{ref}"' in p)
@@ -119,10 +121,11 @@ def check_board(board, signals):
     for ref, expected in {
         "J4": ["GND", "+5V_SYS", "RUDDER_PWM", "GND", "+V_BUNKER", "HOPPER_PWM",
                "GND", None, "ESC_PWM", "GND", None, "IBUS_SENS", "GND", "+5V_SYS", "IBUS_RC"],
-        "J13": ["V_IMU", "GND", "IMU_SCL", "IMU_SDA"],
+        "J13": ["+3V3", "GND", "IMU_SCL", "IMU_SDA"],
         "J9": ["+5V_SYS", "GND", "GPS_TXD", "GPS_RXD_RESERVED"],
         "J15": ["SONAR_VCC", "GND", "SONAR_RX20", "SONAR_TX21"],
         "J16": ["GND", "LIDAR_RX", "LIDAR_TX", "+5V_SYS"],
+        "C5": ["+3V3", "GND"],
         "C7": ["+5V_SYS", "GND"], "C8": ["SONAR_VCC", "GND"],
         "J2": ["GND", "+V_BUNKER"],
         "D2": ["SONAR_VCC", "+V_BUNKER"], "D1": ["SONAR_VCC", "GND"],
@@ -136,6 +139,7 @@ def check_board(board, signals):
             require(actual == net or (not net and actual.startswith("unconnected-")),
                     f"Wrong net on {ref}.{number}")
     for net, contacts in {
+        "+3V3": {"U1.3V3", "J13.1", "C5.1", "R5.1", "R6.1", "R7.1", "R9.1"},
         "+5V_SYS": {"C1.1", "C2.1", "C6.1", "C7.1", "J1.2", "J16.4", "J4.14", "J4.2",
                     "J8.1", "J9.1", "JS3.21", "U1.5V", "U2.5V"},
         "+V_BUNKER": {"J2.2", "J4.5", "C3.1", "C4.1", "D2.2"},
@@ -214,4 +218,4 @@ if __name__ == "__main__":
     signals, dma = rows("signals.csv"), rows("dma.csv")
     check(signals, dma)
     check_socket(signals)
-    print(f"Rev B PCB24 P5 OK: {len(signals)} signal/reserve rows, {len(dma)} DMA streams, 44 S3 pads")
+    print(f"Rev B PCB24 P6 OK: {len(signals)} signal/reserve rows, {len(dma)} DMA streams, 44 S3 pads")

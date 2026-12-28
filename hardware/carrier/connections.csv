@@ -32,5 +32,9 @@ W25Q16,MOSI,PB5,Встроенная SPI1
 ESP32-C3,X2 RX GPIO4,PC10 UART4_TX,Назначено 17.11.2026; 115200 8N1
 ESP32-C3,X2 TX GPIO5,PC11 UART4_RX,Назначено 17.11.2026; 115200 8N1
 ESP32-C3,GND,GND,Общая сигнальная земля
+DevEBox microSD,DAT0,PC8 SDIO_D0,Встроенный слот 1-bit. Проверить ревизию платы
+DevEBox microSD,CMD,PD2 SDIO_CMD,Встроенный слот 1-bit
+DevEBox microSD,CLK,PC12 SDIO_CK,Встроенный слот 1-bit
+DevEBox microSD,DAT3/CS,PC11 UART4_RX,Общая линия с TX ESP32. Нужен высокий уровень при CMD0
 BNO086,SCL,PB8 I2C1_SCL,Драйвер включён 10.12.2026 вместо GY-91; адрес 0x4A
 BNO086,SDA,PB9 I2C1_SDA,Драйвер включён 10.12.2026 вместо GY-91; аппаратная проверка предстоит
