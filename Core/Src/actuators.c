@@ -4,6 +4,7 @@ ActuatorState actuator_state;
 static unsigned distance(uint16_t a,uint16_t b) { return a>b?a-b:b-a; }
 static void update(ActuatorState *s,const ActuatorConfig *c,RcMode mode,
                    const uint16_t *ch,uint8_t valid,uint32_t now,uint8_t fresh) {
+    uint8_t was_neutral=s->motor_us==c->center_us;
     s->motor_us=c->center_us;
     s->rudder_us=c->center_us;
     if (!valid || mode!=RC_MANUAL) {
@@ -40,6 +41,9 @@ static void update(ActuatorState *s,const ActuatorConfig *c,RcMode mode,
             s->motor_us=ch[1];
         }
     }
+    /* A dwell can expire between i-BUS frames. Never start from a cached stick. */
+    if(was_neutral && !fresh) s->motor_us=c->center_us;
+    else s->motor_us=Actuators_LimitMotor(s->motor_us,c->center_us,s->esc_blocked);
     unsigned vrb=distance(ch[5],s->vrb_anchor)>c->tolerance;
     unsigned swd=distance(ch[9],s->swd_anchor)>c->tolerance;
     if(swd) { s->swd_anchor=ch[9]; s->hopper_source=2; }

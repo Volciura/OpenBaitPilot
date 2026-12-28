@@ -38,6 +38,9 @@
 #include "bridge_mavlink.h"
 #include "bench_simulator.h"
 #include "bridge_protocol.h"
+#include "sd_logger.h"
+#include "blackbox.h"
+#include "sd_disk.h"
 #include "autopilot_state.h"
 #include "safety_watchdog.h"
 #include "bno086.h"
@@ -63,6 +66,8 @@
 
 /* USER CODE BEGIN PV */
 static BridgeProtocol bridge_protocol;
+static SDLogger sd_logger;
+static BlackBox black_box;
 static uint8_t bridge_reply[BRIDGE_FRAME_MAX];
 
 /* USER CODE END PV */
@@ -75,6 +80,80 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+/* The same complete control pass runs during SD waits. Only the outer
+   loop may enter FatFs. Never pet the watchdog for storage work alone. */
+void SD_ServiceControl(void)
+{
+    if(AP_SettingsValid(&autopilot.settings))
+        IBUS_SetFailsafeChannel((uint8_t)autopilot.settings.ibus_fs_channel,
+            (uint16_t)autopilot.settings.ibus_fs_value,(uint16_t)autopilot.settings.ibus_fs_tolerance);
+    IBUS_Process();
+    RcFrame radio_frame;
+    IBUS_GetSnapshot(&radio_frame);
+    const uint16_t *channels=radio_frame.channels;
+    RC_UpdateFrame(&rc_state, &rc_config, &radio_frame, HAL_GetTick());
+    Sensors_Process();
+    Autopilot_PublishPower(&autopilot,&autopilot_state.power,HAL_GetTick());
+    OrientationEmulator_Process(&bno086_emulator, HAL_GetTick());
+    if (!bench_simulator_enabled && !bno086_emulator.enabled) BNO086_Process();
+    BenchSimulator_Process(&autopilot, HAL_GetTick());
+    actuator_state.esc_blocked = ActuatorPWM_PollMotorBlock();
+    uint32_t control_ms=HAL_GetTick();
+    int recording=!bench_simulator_enabled && !bno086_emulator.enabled;
+    if(recording)
+        BlackBox_Before(&black_box,&autopilot,&actuator_state,&actuator_config,&rc_state,channels,control_ms);
+    else BlackBox_Pause(&black_box,control_ms);
+    if (!bench_simulator_enabled) {
+        Autopilot_Update(&autopilot, &actuator_state, &actuator_config, &rc_state, channels,
+                         rc_state.frame_valid, &autopilot_state.gps, &orientation_data, control_ms);
+        if(recording)
+            SDLogger_Capture(&sd_logger,&bridge_protocol.log,&autopilot,&autopilot_state.gps,
+                             &orientation_data,&autopilot_state.power,control_ms);
+    }
+    if (bench_simulator_enabled) {
+        Autopilot_UpdateIndicators(&autopilot, &rc_state,
+                                  rc_state.frame_valid, HAL_GetTick());
+        ActuatorState parked = actuator_state;
+        parked.motor_us = actuator_config.center_us;
+        parked.rudder_us = actuator_config.center_us;
+        parked.hopper_us = 0; /* Never replay an old servo position on the bench. */
+        ActuatorPWM_Write(&parked);
+    } else ActuatorPWM_Write(&actuator_state);
+    HAL_GPIO_WritePin(Headlight_GPIO_Port, Headlight_Pin, rc_state.headlight_on ? GPIO_PIN_SET : GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(MarkerLights_GPIO_Port, MarkerLights_Pin, autopilot.marker_on ? GPIO_PIN_SET : GPIO_PIN_RESET);
+    SENS_Process();
+    if(recording) {
+        /* Preload commands after the final direction interlock, not feedback
+           from the propeller or servos. No storage I/O in this callback. */
+        BBXPwm applied={(uint16_t)TIM3->CCR1,(uint16_t)TIM3->CCR2,(uint16_t)TIM3->CCR3};
+        BlackBox_After(&black_box,&autopilot,&actuator_state,&actuator_config,&rc_state,channels,
+                       &autopilot_state.gps,&orientation_data,&autopilot_state.power,applied);
+    }
+    if (!OBP_USE_BNO086 && !bench_simulator_enabled && !bno086_emulator.enabled) GY91_Process();
+    SENS_Process();
+    if (!bench_simulator_enabled) W25Q16_Process(&autopilot, HAL_GetTick());
+    SENS_Process();
+    BridgeUART_Process();
+    BridgeMavlink_Process(&autopilot_state.gps, HAL_GetTick());
+    uint8_t bridge_byte;
+    for(unsigned budget=0;budget<32 && BridgeUART_Read(&bridge_byte);++budget) {
+        const uint8_t *message;
+        uint32_t now=HAL_GetTick();
+        size_t length=BridgeMavlink_Feed(bridge_byte,now,&message);
+        if(!length) continue;
+        /* Reassembly is atomic: an incomplete transfer never reaches commands. */
+        bridge_protocol.length=0;
+        bridge_protocol.dropping=0;
+        for(size_t i=0;i<length;++i) {
+            size_t reply_length=BridgeProtocol_Feed(&bridge_protocol,message[i],&autopilot,
+                &autopilot_state.gps,&orientation_data,now,bridge_reply);
+            if(reply_length) BridgeMavlink_Reply(bridge_reply,reply_length);
+        }
+    }
+    SENS_Process();
+    SafetyWatchdog_Complete();
+}
+
 /* USER CODE END 0 */
 
 /**
@@ -136,57 +215,11 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    if(AP_SettingsValid(&autopilot.settings))
-        IBUS_SetFailsafeChannel((uint8_t)autopilot.settings.ibus_fs_channel,
-            (uint16_t)autopilot.settings.ibus_fs_value,(uint16_t)autopilot.settings.ibus_fs_tolerance);
-    IBUS_Process();
-    RcFrame radio_frame;
-    IBUS_GetSnapshot(&radio_frame);
-    const uint16_t *channels=radio_frame.channels;
-    RC_UpdateFrame(&rc_state, &rc_config, &radio_frame, HAL_GetTick());
-    Sensors_Process();
-    Autopilot_PublishPower(&autopilot,&autopilot_state.power,HAL_GetTick());
-    OrientationEmulator_Process(&bno086_emulator, HAL_GetTick());
-    if (!bench_simulator_enabled && !bno086_emulator.enabled) BNO086_Process();
-    BenchSimulator_Process(&autopilot, HAL_GetTick());
-    if (!bench_simulator_enabled) Autopilot_Update(&autopilot, &actuator_state, &actuator_config, &rc_state, channels,
-                     rc_state.frame_valid, &autopilot_state.gps,
-                     &orientation_data, HAL_GetTick());
-    if (bench_simulator_enabled) {
-        Autopilot_UpdateIndicators(&autopilot, &rc_state,
-                                  rc_state.frame_valid, HAL_GetTick());
-        ActuatorState parked = actuator_state;
-        parked.motor_us = actuator_config.center_us;
-        parked.rudder_us = actuator_config.center_us;
-        parked.hopper_us = 0; /* Never replay an old servo position on the bench. */
-        ActuatorPWM_Write(&parked);
-    } else ActuatorPWM_Write(&actuator_state);
-    HAL_GPIO_WritePin(Headlight_GPIO_Port, Headlight_Pin, rc_state.headlight_on ? GPIO_PIN_SET : GPIO_PIN_RESET);
-    HAL_GPIO_WritePin(MarkerLights_GPIO_Port, MarkerLights_Pin, autopilot.marker_on ? GPIO_PIN_SET : GPIO_PIN_RESET);
-    SENS_Process();
-    if (!OBP_USE_BNO086 && !bench_simulator_enabled && !bno086_emulator.enabled) GY91_Process();
-    SENS_Process();
-    if (!bench_simulator_enabled) W25Q16_Process(&autopilot, HAL_GetTick());
-    SENS_Process();
-    BridgeUART_Process();
-    BridgeMavlink_Process(&autopilot_state.gps, HAL_GetTick());
-    uint8_t bridge_byte;
-    for(unsigned budget=0;budget<32 && BridgeUART_Read(&bridge_byte);++budget) {
-        const uint8_t *message;
-        uint32_t now=HAL_GetTick();
-        size_t length=BridgeMavlink_Feed(bridge_byte,now,&message);
-        if(!length) continue;
-        /* Reassembly is atomic: an incomplete transfer never reaches commands. */
-        bridge_protocol.length=0;
-        bridge_protocol.dropping=0;
-        for(size_t i=0;i<length;++i) {
-            size_t reply_length=BridgeProtocol_Feed(&bridge_protocol,message[i],&autopilot,
-                &autopilot_state.gps,&orientation_data,now,bridge_reply);
-            if(reply_length) BridgeMavlink_Reply(bridge_reply,reply_length);
-        }
-    }
-    SENS_Process();
-    SafetyWatchdog_Complete();
+    SD_ServiceControl();
+    if(!bench_simulator_enabled && !bno086_emulator.enabled)
+        SDLogger_Process(&sd_logger,&bridge_protocol.log,HAL_GetTick());
+    if(sd_logger.started)
+        BBX_Process(&black_box.sink,bridge_protocol.log.media_id,HAL_GetTick());
   }
   /* USER CODE END 3 */
 }

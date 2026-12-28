@@ -46,7 +46,11 @@ void MX_GPIO_Init(void)
   __HAL_RCC_GPIOA_CLK_ENABLE();
   __HAL_RCC_GPIOB_CLK_ENABLE();
   __HAL_RCC_GPIOC_CLK_ENABLE();
+  __HAL_RCC_GPIOD_CLK_ENABLE();
   __HAL_RCC_GPIOE_CLK_ENABLE();
+
+  /* P7 Nano: preload outputs before enabling their drivers. PC7 is C3 TX. */
+  HAL_GPIO_WritePin(S3_NCS_GPIO_Port, S3_NCS_Pin, GPIO_PIN_SET);
   HAL_GPIO_WritePin(Headlight_GPIO_Port, Headlight_Pin, GPIO_PIN_RESET);
   HAL_GPIO_WritePin(MarkerLights_GPIO_Port, MarkerLights_Pin, GPIO_PIN_RESET);
   GPIO_InitTypeDef lights = {0};
@@ -57,6 +61,22 @@ void MX_GPIO_Init(void)
   HAL_GPIO_Init(Headlight_GPIO_Port, &lights);
   lights.Pin = MarkerLights_Pin;
   HAL_GPIO_Init(MarkerLights_GPIO_Port, &lights);
+
+  /* Optional JS3 stays deselected. No SPI2 clocks or transfers until the
+     LiDAR interface is implemented. R9/R10 also bias NCS/READY at reset. */
+  GPIO_InitTypeDef s3 = {0};
+  s3.Pin = S3_NCS_Pin;
+  s3.Mode = GPIO_MODE_OUTPUT_PP;
+  s3.Pull = GPIO_NOPULL;
+  s3.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(S3_NCS_GPIO_Port, &s3);
+  s3.Pin = S3_CLK_Pin | S3_MISO_Pin | S3_MOSI_Pin;
+  s3.Mode = GPIO_MODE_ANALOG;
+  HAL_GPIO_Init(GPIOB, &s3);
+  s3.Pin = S3_READY_Pin;
+  s3.Mode = GPIO_MODE_INPUT;
+  s3.Pull = GPIO_PULLDOWN;
+  HAL_GPIO_Init(S3_READY_GPIO_Port, &s3);
 
 }
 

@@ -36,8 +36,26 @@ static void frame_neutral(void) {
  RC_UpdateFrame(&rc,&rc_config,&f,170);
  Actuators_UpdateFrame(&out,&actuator_config,&rc,f.channels,1,170);
  assert(out.motor_us==1900);
- RC_UpdateFrame(&rc,&rc_config,&f,270);
- Actuators_UpdateFrame(&out,&actuator_config,&rc,f.channels,1,270);
+ /* Release CH3 with neutral CH2, then hold reverse through the dwell. */
+ out.esc_blocked=ESC_BLOCK_REVERSE;
+ f.channels[2]=1000;
+ for(unsigned t=180;t<=670;t+=10) {
+  if(t>180) f.channels[1]=1200;
+  ++f.sequence; f.received_ms=t;
+  RC_UpdateFrame(&rc,&rc_config,&f,t);
+  Actuators_UpdateFrame(&out,&actuator_config,&rc,f.channels,1,t);
+  assert(out.motor_us==1500 && !out.ch2_blocked);
+ }
+ out.esc_blocked=0;
+ RC_UpdateFrame(&rc,&rc_config,&f,680);
+ Actuators_UpdateFrame(&out,&actuator_config,&rc,f.channels,1,680);
+ assert(!rc.frame_fresh && out.motor_us==1500);
+ ++f.sequence; f.received_ms=690; f.channels[1]=1300;
+ RC_UpdateFrame(&rc,&rc_config,&f,690);
+ Actuators_UpdateFrame(&out,&actuator_config,&rc,f.channels,1,690);
+ assert(out.motor_us==1300);
+ RC_UpdateFrame(&rc,&rc_config,&f,790);
+ Actuators_UpdateFrame(&out,&actuator_config,&rc,f.channels,1,790);
  assert(!out.armed && out.motor_us==1500);
 }
 int main(void) {
@@ -68,13 +86,16 @@ int main(void) {
   Actuators_Update(&s,&c,RC_MANUAL,ch,1,150);
   ch[1]=demand; Actuators_Update(&s,&c,RC_MANUAL,ch,1,151);
   assert(s.motor_us==demand);
+  /* TIM3 still requires a dwell if CH3 takes over from reverse. */
+  s.esc_blocked=i?ESC_BLOCK_REVERSE:ESC_BLOCK_FORWARD;
   ch[2]=1500; Actuators_Update(&s,&c,RC_MANUAL,ch,1,152);
-  assert(s.motor_us==1750 && s.ch2_blocked);
+  assert(s.motor_us==(i?1750:1500) && s.ch2_blocked);
   ch[1]=1500; Actuators_Update(&s,&c,RC_MANUAL,ch,1,153);
-  assert(s.motor_us==1750 && s.ch2_blocked);
+  assert(s.motor_us==(i?1750:1500) && s.ch2_blocked);
   ch[1]=demand; ch[2]=1020;
   Actuators_Update(&s,&c,RC_MANUAL,ch,1,154);
   assert(s.motor_us==1500 && s.ch2_blocked);
+  s.esc_blocked=0; /* Long stop clears the PWM block, not the CH2 latch. */
   Actuators_Update(&s,&c,RC_MANUAL,ch,1,1000);
   assert(s.motor_us==1500); /* No timed automatic release. */
   ch[1]=i?1520:1480;
@@ -82,9 +103,13 @@ int main(void) {
   assert(s.motor_us==1500 && !s.ch2_blocked);
   ch[1]=demand; Actuators_Update(&s,&c,RC_MANUAL,ch,1,1002);
   assert(s.motor_us==demand);
+  s.esc_blocked=i?ESC_BLOCK_REVERSE:ESC_BLOCK_FORWARD;
   ch[2]=2100; Actuators_Update(&s,&c,RC_MANUAL,ch,1,1003);
-  assert(s.motor_us==2000); /* Existing CH3 upper clamp. */
-  Actuators_Update(&s,&c,RC_MANUAL,ch,0,1004);
+  assert(s.motor_us==(i?2000:1500));
+  s.esc_blocked=0;
+  Actuators_Update(&s,&c,RC_MANUAL,ch,1,1503);
+  assert(s.motor_us==2000); /* Existing CH3 upper clamp after the dwell. */
+  Actuators_Update(&s,&c,RC_MANUAL,ch,0,1504);
   assert(s.motor_us==1500 && !s.armed);
   Actuators_Update(&s,&c,RC_MANUAL,ch,1,2000);
   assert(s.motor_us==1500 && !s.armed);

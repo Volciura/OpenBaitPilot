@@ -63,8 +63,19 @@ void Error_Handler(void);
 /* USER CODE END Private defines */
 #define Headlight_Pin GPIO_PIN_9
 #define Headlight_GPIO_Port GPIOE
-#define MarkerLights_Pin GPIO_PIN_7
-#define MarkerLights_GPIO_Port GPIOC
+#define MarkerLights_Pin GPIO_PIN_10
+#define MarkerLights_GPIO_Port GPIOE
+#define BAT_V_Pin GPIO_PIN_0
+#define BAT_V_GPIO_Port GPIOC
+#define BAT_I_Pin GPIO_PIN_4
+#define BAT_I_GPIO_Port GPIOA
+#define S3_NCS_Pin GPIO_PIN_12
+#define S3_NCS_GPIO_Port GPIOB
+#define S3_CLK_Pin GPIO_PIN_13
+#define S3_MISO_Pin GPIO_PIN_14
+#define S3_MOSI_Pin GPIO_PIN_15
+#define S3_READY_Pin GPIO_PIN_12
+#define S3_READY_GPIO_Port GPIOD
 
 #ifdef __cplusplus
 }

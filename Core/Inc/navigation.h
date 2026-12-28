@@ -11,7 +11,7 @@ typedef struct {
     uint32_t timestamp_ms;
     uint8_t heading_valid, gyro_valid, simulated;
 } OrientationData;
-typedef struct { float integral, output, target; uint8_t initialized; } HeadingController;
+typedef struct { float integral, output, target, gain_trim; uint8_t initialized; } HeadingController;
 typedef struct { NavPoint last; uint32_t last_ms, last_sequence; uint8_t seen, good; } NavFixGuard;
 extern OrientationData orientation_data;
 void Orientation_Publish(const OrientationData *data);
@@ -31,4 +31,6 @@ int Nav_CheckFix(NavFixGuard *s,const GPS_Data *g,const AP_Settings *c,uint32_t 
 float Nav_Heading(const OrientationData *o,const AP_Settings *c);
 void Heading_Reset(HeadingController *s,float output);
 float Heading_Update(HeadingController *s,float desired,const OrientationData *o,const AP_Settings *c,float dt);
+float Heading_UpdateScheduled(HeadingController *s,float desired,const OrientationData *o,
+    const AP_Settings *c,float dt,float trim);
 #endif

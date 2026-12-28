@@ -205,7 +205,10 @@ static void power_is_advisory(void) {
     assert(Autopilot_TraceRead(&a,0)->power_flags==POWER_UNAVAILABLE);
     GPS_Data g=fix(0,0,920); OrientationData o=MockOrientation(0,0,920);
     NavPoint corners[4]={origin,Nav_Project(origin,20,0),Nav_Project(origin,20,10),Nav_Project(origin,0,10)};
-    assert(Autopilot_StartScan(&a,corners,&g,&o,920)==AP_OK);
+    assert(Autopilot_StartScan(&a,corners,&g,&o,920)==AP_BAD_MODE);
+    assert(a.mission.delivery && a.mission.point==1 && !a.scan.active);
+    Mission_Cancel(&a.mission);
+    assert(Autopilot_StartScan(&a,corners,&g,&o,920)==AP_OK); /* Power still advisory. */
 }
 int main(void) {
     LoopGuard loop={0}; assert(LoopGuard_Check(&loop,5000));

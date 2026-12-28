@@ -16,6 +16,21 @@ extern volatile uint16_t ibus_channels[IBUS_CHANNEL_COUNT];
 extern volatile uint32_t ibus_valid_frames;
 extern volatile uint32_t ibus_bad_frames;
 extern volatile uint32_t ibus_last_frame_ms;
+/* Live Expressions only. Checksum-correct wire data, including rejected frames,
+   before CH2 centering. Index 0 is CH1. The high nibble keeps its byte position. */
+typedef struct {
+    uint32_t received_ms;
+    uint16_t raw12[14];
+    uint8_t high_bits[14];
+} IBusDiagnosticFrame;
+typedef struct {
+    IBusDiagnosticFrame latest, last_flag, last_sentinel;
+    /* A frame can match both causes. A timeout counts one live-to-silent edge. */
+    uint32_t flag_frames, sentinel_frames, timeouts, last_timeout_ms;
+    uint8_t last_sentinel_channel; /* 1-based, zero until the first match */
+} IBusDiagnostics;
+/* Written by the foreground parser. Retained across DMA restarts until IBUS_Init. */
+extern volatile IBusDiagnostics ibus_diag;
 /* Transport heartbeat only. Use IBUS_ControlValid for control arbitration:
  * checksum, range, receiver flags and optional configured sentinel are required.
  * Unflagged held values cannot reveal RF loss. Call Process continuously. */

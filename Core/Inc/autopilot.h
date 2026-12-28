@@ -4,7 +4,7 @@
 #include "smart_course_hold.h"
 #include "mission.h"
 #include "ap_storage.h"
-#include "scan_planner.h"
+#include "smart_scan.h"
 #include "power_safety.h"
 typedef enum {
     AP_FAILSAFE_NONE = 0,
@@ -51,6 +51,11 @@ typedef struct {
     SmartCourseHold course_hold;
     Mission mission;
     ScanPlan scan;
+    SmartScan smart_scan;
+    NavigationOptions navigation;
+    ManeuverModel maneuvers;
+    AP_LineGuard line;
+    AP_LineStatus line_status;
     NavFixGuard fix_guard;
     AP_Storage storage;
     PowerSafety power_safety;
@@ -82,7 +87,11 @@ void Autopilot_UpdateIndicators(Autopilot *a,const RcState *rc,uint8_t rc_ok,uin
 /* Android calls this with a complete validated transaction; only stopped Save.
    Persistence status is reported separately; RAM success is not durable success. */
 AP_Result Autopilot_ApplySettings(Autopilot *a,const AP_Settings *settings);
+/* Volatile navigation profile. Only while stopped in Save with live RC. */
+AP_Result Autopilot_ConfigureNavigation(Autopilot *a,const NavigationOptions *options);
 AP_Result Autopilot_StartScan(Autopilot *a,const NavPoint corners[4],const GPS_Data *gps,
+    const OrientationData *orientation,uint32_t now);
+AP_Result Autopilot_StartSmartScan(Autopilot *a,const SmartScanProfile *profile,const GPS_Data *gps,
     const OrientationData *orientation,uint32_t now);
 void Autopilot_StopScan(Autopilot *a);
 int Autopilot_Flush(Autopilot *a);

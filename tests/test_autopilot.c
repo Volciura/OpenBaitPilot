@@ -243,13 +243,16 @@ static void core(void) {
         Autopilot_Update(&a,&out,&limits,&rc,ch,1,&g,&o,t);
     }
     assert(a.course_hold.active && out.motor_us==1700);
+    out.esc_blocked=ESC_BLOCK_REVERSE;
     ch[1]=1300; Autopilot_Update(&a,&out,&limits,&rc,ch,1,&g,&o,12401);
-    assert(!a.course_hold.active && out.motor_us==1300);
+    assert(!a.course_hold.active && out.motor_us==1500);
     /* Invalid settings cannot turn a Manual error into automatic control. */
     a.settings.heading_kp=NAN;
     Autopilot_Update(&a,&out,&limits,&rc,ch,1,&g,&o,12402);
-    assert(a.result==AP_BAD_SETTINGS && !a.course_hold.active && out.motor_us==1300);
+    assert(a.result==AP_BAD_SETTINGS && !a.course_hold.active && out.motor_us==1500);
+    assert(Autopilot_TraceRead(&a,0)->motor_us==1500);
     AP_SettingsDefault(&a.settings);
+    out.esc_blocked=0;
     a.settings.auto_motor_max_us=1600; limits.auto_motor_max=1550;
     rc.mode=RC_GO; ch[0]=1500; rc.command_count=3; rc.command_point=1;
     g=gps_at(12,0,12420); o=MockOrientation(0,0,12420);
@@ -265,7 +268,31 @@ static void core(void) {
     Autopilot_Update(&a,&out,&limits,&rc,ch,1,&g,&o,14401);
     assert(out.hopper_us==1000 && out.motor_us==1500 && !a.mission.session);
 }
+static void reverse_to_go(void) {
+    Autopilot a; Autopilot_Init(&a,0,0);
+    ActuatorState out={0}; RcState rc={.mode=RC_MANUAL};
+    uint16_t ch[10]={1500,1500,1000};
+    Waypoints_SelectNearest(&a.waypoints,origin,500);
+    assert(Waypoints_Save(&a.waypoints,0,origin,APPROACH_STRAIGHT));
+    assert(Waypoints_Save(&a.waypoints,1,Nav_Project(origin,40,0),APPROACH_STRAIGHT));
+    for(uint32_t t=0;t<=700;t+=20) {
+        GPS_Data g=gps_at(0,0,t); OrientationData o=MockOrientation(0,0,t);
+        if(t==180) ch[1]=1300;
+        if(t==200) { out.esc_blocked=ESC_BLOCK_FORWARD; ch[2]=2000; }
+        if(t==220) rc.mode=RC_SAVE;
+        if(t==240) { rc.mode=RC_GO; rc.command_count=1; rc.last_command=4; rc.command_point=1; }
+        if(t==700) out.esc_blocked=0;
+        Autopilot_Update(&a,&out,&actuator_config,&rc,ch,1,&g,&o,t);
+        if(t==180) assert(out.motor_us==1300);
+        if(t==200) assert(a.course_hold.reason==SCH_REASON_STOP && out.ch2_blocked);
+        if(t>=200 && t<700) assert(out.motor_us==1500 && a.mission.motor==0);
+        if(t>=240) assert(a.mission.session);
+        if(t==660) assert(Autopilot_TraceRead(&a,0)->motor_us==1500);
+    }
+    /* A mission starts its normal slew from rest after the dwell. */
+    assert(out.motor_us>1500 && out.motor_us<=1503);
+}
 int main(void) {
-    navigation(); course_hold(); missions(); storage(); scan(); core();
+    navigation(); course_hold(); missions(); storage(); scan(); core(); reverse_to_go();
     puts("autopilot: navigation, SCH, missions, failsafe, settings, storage, arbitration PASS");
 }

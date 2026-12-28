@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>OpenBaitPilot · Просмотр рейса</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef3f6;color:#122f43;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1180px;margin:auto;padding:28px 20px}
+header,.row,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,34px);letter-spacing:-.03em}h2{font-size:18px}
+small,.muted,footer{font-size:13px;color:#516979;overflow-wrap:anywhere}
+.brand{font-weight:700;letter-spacing:.1em;color:#00766e;font-size:12px}
+.tag{font-weight:650;font-size:13px;border-radius:8px;background:#d8e6ff;color:#214c8b;padding:7px 12px}
+#warn{background:#ffead3;color:#823d09;margin-top:12px;overflow-wrap:anywhere}
+.layout{display:grid;grid-template-columns:1.75fr 1fr;gap:16px;margin:20px 0}
+section,aside{min-width:0}aside{display:grid;gap:14px;align-content:start}
+.card{background:white;border:1px solid #d6e0e6;border-radius:16px;box-shadow:0 3px 8px #122f4305;padding:18px}
+.player{padding:0;overflow:hidden}
+.plot{background:#102e41;color:white;padding:18px}
+.plot .muted{color:#bfd2df}.plot b{color:#68ead6;font-size:13px}.plot b.bad{color:#ffb581}
+#map{display:block;width:100%;margin:12px auto;font:12px system-ui}
+.grid{stroke:#305064;stroke-width:1}.zero{stroke:#608494}
+#route{stroke:#63e2cc;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.bottom{padding:18px}.clock{font-size:22px;font-weight:650}
+button,select{color:inherit;background:#edf3f6;border:1px solid transparent;border-radius:9px;padding:9px 12px;font:inherit;cursor:pointer}
+button:hover,select:hover{border-color:#168f85}button:disabled,select:disabled{opacity:.5;cursor:default}
+#play{color:white;background:#06756d;font-weight:650;min-width:120px}
+#timeline{width:100%;display:block;height:10px;margin-top:12px}
+input{display:block;width:100%;margin:0 0 14px;accent-color:#06756d;cursor:pointer}
+.controls{justify-content:start;gap:8px}.controls select{margin-left:auto}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0;gap:8px}
+.stats strong{display:block;font-size:21px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:5px 0;border-top:1px solid #e4ebee;text-align:right}th{font-size:12px;color:#50697b}
+td:first-child,th:first-child{text-align:left}td:last-child{font-weight:650;color:#00766e}
+#events{margin-top:10px;display:grid;gap:4px;max-height:232px;overflow:auto}
+#events button{display:flex;gap:12px;align-items:baseline;text-align:left;background:#f4f7f9;font-size:14px;overflow-wrap:anywhere}
+#events button[aria-current=true]{background:#ceefe8;color:#064c48}
+#events span{font-size:12px;color:#486475;white-space:nowrap}
+footer{margin-top:12px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}main{padding:16px 10px}.plot,.bottom,.card:not(.player){padding:14px}}
+@media(max-width:430px){.controls button,.controls select{padding:9px 7px;font-size:14px}#play{min-width:97px}.controls{gap:4px}}
+</style>
+<main>
+<header>
+ <div><p class="brand">OPENBAITPILOT / BLACK BOX</p><h1 id="title">Просмотр рейса</h1></div>
+ <div class="tag" id="synthetic" hidden>Синтетический рейс · тест на ПК</div>
+</header>
+<p id="warn" class="tag" role="status" hidden></p>
+<div class="layout">
+ <section class="card player">
+  <div class="plot">
+   <div class="row"><h2>Трек GPS</h2><b id="fix"></b></div>
+   <svg id="map" viewBox="0 0 600 354" role="img" aria-label="Трек в метрах от первой достоверной позиции. Север вверху, восток справа">
+    <g id="grid" fill="#b9d1db"></g>
+    <path id="route"/>
+    <circle id="origin" r="6" fill="#102e41" stroke="white" stroke-width="2"/>
+    <g id="home" fill="#c6e4ff"><rect x="-10" y="-10" width="20" height="20" rx="3" stroke="#c6e4ff" fill="none" stroke-width="2"/><text x="15" y="5">Дом</text></g>
+    <g id="target" fill="#ffb5a8"><circle r="14" stroke="#ffb5a8" fill="none" stroke-width="2"/><text x="-19" y="5" text-anchor="end">Цель</text></g>
+    <g id="cursor"><circle r="16" fill="#ffbf5433"/><circle r="7" fill="#ffbe56" stroke="#102e41" stroke-width="2"/>
+     <path id="nose" d="M-5 -9 L0 -19 L5 -9 Z" fill="#ffbe56"/></g>
+    <g fill="#e1f3f7" text-anchor="middle"><text x="581" y="12">С</text><path d="M581 16l-6 15 6-4 6 4Z"/>
+     <text id="empty" x="300" y="179" font-size="17">Нет достоверных координат</text></g>
+   </svg>
+   <div class="row muted"><span>○ Начало координат · метры</span><span id="position"></span></div>
+  </div>
+  <div class="bottom">
+   <div class="row"><div><span class="clock" id="clock"></span> <span class="muted" id="total"></span></div><small id="sample"></small></div>
+   <svg id="timeline" viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true">
+    <path id="gaps" stroke="#ffa66d" stroke-width="6"/><path id="marks" stroke="#00766e" stroke-width="2"/>
+   </svg>
+   <input type="range" min="0" value="0" step="1" id="seek" aria-label="Время с начала рейса">
+   <div class="controls">
+    <button id="play">▶ Пуск</button>
+    <button id="prev" aria-label="Предыдущее событие">← Назад</button>
+    <button id="next" aria-label="Следующее событие">Далее →</button>
+    <select id="rate" aria-label="Скорость воспроизведения">
+     <option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1" selected>1×</option>
+     <option value="2">2×</option><option value="5">5×</option><option value="10">10×</option>
+    </select>
+   </div>
+   <footer>Метки над шкалой показывают события. Оранжевые участки обозначают пропуски GPS. Разрывы свыше 0,5 с не соединяются.</footer>
+  </div>
+ </section>
+ <aside>
+  <section class="card">
+   <div class="row"><h2 id="state"></h2><small id="mode"></small></div>
+   <small id="radio"></small>
+   <div class="stats">
+    <div><small>Ход, м/с</small><strong id="speed"></strong></div>
+    <div><small>Курс, °</small><strong id="heading"></strong></div>
+    <div><small>Питание, В</small><strong id="voltage"></strong></div>
+    <div><small>Ток, А</small><strong id="amps"></strong></div>
+    <div style="grid-column:span 2"><small>До цели, м</small><strong id="distance"></strong></div>
+   </div>
+   <table><thead><tr><th>ШИМ, мкс</th><th>Команда</th><th>Выход</th></tr></thead>
+    <tbody><tr><td>Газ</td><td id="p0"></td><td id="p1"></td></tr>
+     <tr><td>Руль</td><td id="p2"></td><td id="p3"></td></tr>
+     <tr><td>Бункер</td><td id="p4"></td><td id="p5"></td></tr></tbody>
+   </table>
+   <footer>Выход после ограничений. Положение сервоприводов не измерялось.</footer>
+  </section>
+  <section class="card">
+   <div class="row"><h2>События</h2><small id="count"></small></div>
+   <div id="events"></div>
+  </section>
+ </aside>
+</div>
+<footer id="source"></footer>
+<noscript>Для просмотра включите JavaScript в браузере.</noscript>
+</main>
+<script id="trip" type="application/json">@@TRIP@@</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const d=JSON.parse($("trip").textContent), {rows,events,duration}=d;
+const text=(id,v)=>$(id).textContent=v;
+const fmt=(n,places=1)=>n==null?"—":n.toFixed(places).replace(".",",");
+function time(t) {
+ const pad=n=>String(Math.floor(n)).padStart(2,"0");
+ return pad(t/60000)+":"+pad(t/1000%60)+","+String(Math.floor(t%1000)).padStart(3,"0");
+}
+text("title",d.trip?"Рейс №"+d.trip+" · "+d.kind:"Фрагмент журнала");
+$("synthetic").hidden=d.build!=="synthetic-host-test";
+if(d.status!=="complete"){
+ $("warn").hidden=false;
+ text("warn",d.status==="intact_segment"?"Архивный фрагмент OBR1. Полнота рейса неизвестна.":
+  "Неполная запись. Показаны доступные данные. "+(d.error||""));
+}
+const inputs=d.inputs==="available"?"Есть входы для повтора алгоритма":"Только просмотр";
+text("source",[d.format,d.board,d.build,rows.length+" замеров",inputs].filter(Boolean).join(" · "));
+text("total","/ "+time(duration)); text("count",events.length);
+$("seek").max=duration;
+$("play").disabled=$("seek").disabled=$("rate").disabled=!duration;
+const gap=500, ratio=t=>1000*t/(duration||1);
+let loX=0,hiX=0,loY=0,hiY=0,valid=0,until=0,holes="";
+for(const [t,x,y] of rows){
+ if(x==null){until=Math.min(until,t);continue;}
+ if(t>until) holes+="M"+ratio(until)+" 5H"+ratio(t);
+ until=Math.min(t+gap,duration); valid++;
+ loX=Math.min(loX,x); hiX=Math.max(hiX,x); loY=Math.min(loY,y); hiY=Math.max(hiY,y);
+}
+for(const row of rows){
+ for(const point of [row[12],row[13]]) if(point){
+  loX=Math.min(loX,point[0]); hiX=Math.max(hiX,point[0]);
+  loY=Math.min(loY,point[1]); hiY=Math.max(hiY,point[1]);
+ }
+}
+if(until<duration) holes+="M"+ratio(until)+" 5H1000";
+$("gaps").setAttribute("d",holes);
+$("marks").setAttribute("d",events.map(([t])=>"M"+ratio(t)+" 0V10").join(""));
+const scale=Math.min(488/Math.max(1,hiX-loX),262/Math.max(1,hiY-loY));
+const X=x=>310+(x-(loX+hiX)/2)*scale, Y=y=>166-(y-(loY+hiY)/2)*scale;
+function gridLine(v,x1,y1,x2,y2,tx,ty){
+ const line=document.createElementNS("http://www.w3.org/2000/svg","path");
+ const label=document.createElementNS("http://www.w3.org/2000/svg","text");
+ line.setAttribute("class",v===0?"grid zero":"grid");
+ line.setAttribute("d","M"+x1+" "+y1+"L"+x2+" "+y2);
+ label.setAttribute("x",tx); label.setAttribute("y",ty);
+ label.setAttribute("text-anchor",tx===47?"end":"middle");
+ label.textContent=fmt(v,step<1?1:0);
+ $("grid").append(line,label);
+}
+const span=53/scale, base=10**Math.floor(Math.log10(span));
+const step=[1,2,5,10].find(v=>v*base>=span)*base;
+if(valid){
+ for(let i=-Math.ceil(300/(step*scale));i<=Math.ceil(300/(step*scale));i++){
+  const v=i*step,x=X(v),y=Y(v);
+  if(x>=54&&x<=570) gridLine(v,x,10,x,322,x,341);
+  if(y>=10&&y<=322) gridLine(v,54,y,570,y,47,y+4);
+ }
+}
+let path="",last=null;
+for(const [t,x,y] of rows){
+ if(x==null){last=null;continue;}
+ const point=X(x).toFixed(2)+" "+Y(y).toFixed(2);
+ path+=(last!=null&&t-last<=gap?"L":"M")+point+"l0 0";
+ last=t;
+}
+$("route").setAttribute("d",path);
+$("origin").setAttribute("cx",X(0)); $("origin").setAttribute("cy",Y(0));
+$("origin").style.display=valid?"":"none"; $("empty").style.display=valid?"none":"";
+function indexAt(items,t){
+ let l=0,h=items.length;
+ while(l<h){const mid=Math.floor((l+h)/2); if(items[mid][0]<=t) l=mid+1; else h=mid;}
+ return l-1;
+}
+let current=0,active=-1,playing=false,previous=0,animation;
+const buttons=events.map(([t,name],i)=>{
+ const button=document.createElement("button"),stamp=document.createElement("span");
+ stamp.textContent=time(t); button.append(stamp,name);
+ button.onclick=()=>jump(i); $("events").append(button);
+ return button;
+});
+if(!buttons.length) text("events","Событий нет");
+function show(t,index=indexAt(events,t)){
+ current=t; $("seek").value=t; text("clock",time(t));
+ $("seek").setAttribute("aria-valuetext",time(t));
+ if(index!==active){
+  if(active>=0) buttons[active].removeAttribute("aria-current");
+  active=index;
+  if(index>=0){
+   const b=buttons[index],list=$("events");
+   b.setAttribute("aria-current","true");
+   list.scrollTop+=b.getBoundingClientRect().top-list.getBoundingClientRect().top-list.clientHeight/3;
+  }
+ }
+ $("prev").disabled=active<0||(active===0&&events[0][0]===t);
+ $("next").disabled=active+1>=events.length;
+ const row=rows[indexAt(rows,t)], fresh=row&&t-row[0]<=gap;
+ const [ms,x,y,speed,heading,voltage,mode,state,rc,flags,pwm=[],amps,home,target,distance]=fresh?row:[];
+ text("sample",fresh?"Замер "+time(ms):"Нет замера");
+ text("fix",x==null?"GPS недоступен":"GPS · есть фиксация");
+ $("fix").classList.toggle("bad",x==null);
+ text("position",x==null?"—":"Восток "+fmt(x)+" м · Север "+fmt(y)+" м");
+ $("cursor").style.display=x==null?"none":"";
+ for(const [id,p] of [["home",home],["target",target]]){
+  $(id).style.display=p?"":"none";
+  if(p) $(id).setAttribute("transform","translate("+X(p[0])+" "+Y(p[1])+")");
+ }
+ if(x!=null){
+  $("cursor").setAttribute("transform","translate("+X(x)+" "+Y(y)+") rotate("+(heading||0)+")");
+  $("nose").style.display=heading==null?"none":"";
+ }
+ text("state",d.states[state]||"Нет данных"); text("mode",d.modes[mode]||"");
+ text("radio",fresh?(rc?"Пульт на связи":"Нет связи с пультом")+(flags?" · Защита "+flags:""):"—");
+ text("speed",fmt(speed,2)); text("heading",fmt(heading)); text("voltage",fmt(voltage,2));
+ text("amps",fmt(amps,2)); text("distance",fmt(distance,2));
+ for(let i=0;i<6;i++) text("p"+i,fmt(pwm[i],0));
+}
+function pause(){playing=false; cancelAnimationFrame(animation); text("play","▶ Пуск");}
+function jump(i){pause(); show(events[i][0],i);}
+$("prev").onclick=()=>jump(events[active][0]===current?active-1:active);
+$("next").onclick=()=>jump(active+1);
+$("seek").oninput=()=>{pause();show(Number($("seek").value));};
+function frame(now){
+ if(!playing) return;
+ show(Math.min(duration,current+Math.max(0,now-previous)*Number($("rate").value)));
+ previous=now;
+ if(current>=duration) pause(); else animation=requestAnimationFrame(frame);
+}
+$("play").onclick=()=>{
+ if(playing){pause();return;}
+ if(current>=duration) show(0);
+ playing=true; previous=performance.now(); text("play","Ⅱ Пауза");
+ animation=requestAnimationFrame(frame);
+};
+show(0);
+</script>
+</html>

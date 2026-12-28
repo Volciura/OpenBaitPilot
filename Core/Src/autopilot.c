@@ -27,6 +27,13 @@ static void finish_update(Autopilot *a,const ActuatorState *out,const RcState *r
     uint8_t rc_ok,const GPS_Data *g,const OrientationData *o,uint32_t now) {
     command_target(a);
     Autopilot_UpdateIndicators(a,rc,rc_ok,now);
+    const Mission *m=&a->mission;
+    int usable=a->settings_ok && a->gps_ok && rc_ok && rc->mode==RC_GO &&
+        m->session && !a->failsafe_flags && !(out->esc_blocked&ESC_BLOCK_FORWARD) &&
+        (m->state==MISSION_APPROACH || m->state==MISSION_TRAVEL ||
+         m->state==MISSION_DROP || m->state==MISSION_CONFIRM || m->state==MISSION_RETURN);
+    Maneuver_Update(&a->maneuvers,g,o,&a->settings,now,m->rudder,out->motor_us,
+        out->rudder_us,out->hopper_us,Mission_Load(m),usable);
     const AP_TraceRecord *last=Autopilot_TraceRead(a,0);
     uint8_t orientation_ok=Nav_OrientationValid(o,&a->settings,now);
     if(last && (uint32_t)(now-last->timestamp_ms)<200 && last->mode==a->mode &&
@@ -53,6 +60,8 @@ void Autopilot_PublishPower(Autopilot *a,const Power_Data *power,uint32_t now) {
 }
 void Autopilot_Init(Autopilot *a,const AP_Storage *storage,uint32_t now) {
     memset(a,0,sizeof(*a)); AP_SettingsDefault(&a->settings); Waypoints_Init(&a->waypoints);
+    a->navigation.margin_m=1.f;
+    a->line_status=LINE_UNKNOWN;
     if(storage) a->storage=*storage;
     a->storage_result=AP_STORAGE_UNAVAILABLE;
     if(storage && storage->read) a->storage_result=AP_StorageLoad(storage,&a->settings,&a->waypoints,&a->storage_generation)?AP_OK:AP_BAD_RECORD;
@@ -71,6 +80,7 @@ void Autopilot_UpdateIndicators(Autopilot *a,const RcState *rc,uint8_t rc_ok,uin
         case AP_BAD_SETTINGS: flags|=AP_FAILSAFE_SETTINGS; break;
         case AP_NO_HOME: flags|=AP_FAILSAFE_HOME; break;
         case AP_CROSS_TRACK: case AP_NO_PROGRESS: case AP_GEOFENCE: case AP_TOO_FAR:
+        case AP_APPROACH_UNSAFE: case AP_LINE_RISK: case AP_LINE_UNKNOWN:
             flags|=AP_FAILSAFE_NAVIGATION; break;
         case AP_BATTERY_LOW: case AP_BATTERY_CRITICAL: case AP_OVERCURRENT: case AP_NO_POWER:
             flags|=AP_FAILSAFE_POWER; break;
@@ -83,13 +93,33 @@ void Autopilot_UpdateIndicators(Autopilot *a,const RcState *rc,uint8_t rc_ok,uin
     if(a->mission.session && a->mission.marker_override) a->marker_on=a->mission.marker_on;
     if(flags) a->marker_on=((uint32_t)(now-a->failsafe_since_ms)%1000U)<500U;
 }
+AP_Result Autopilot_ConfigureNavigation(Autopilot *a,const NavigationOptions *options) {
+    if(!a->initialized || !a->rc_ok || a->mode!=RC_SAVE || a->mission.session) return AP_BAD_MODE;
+    if(!options || (options->flags & ~(AP_NAV_ALOS|AP_NAV_APPROACH|AP_NAV_ADAPTIVE|AP_NAV_LINE_GUARD)) ||
+       options->angler_known>1 || !Nav_PointValid(options->angler) ||
+       ((options->flags&AP_NAV_LINE_GUARD) && !options->angler_known) ||
+       !isfinite(options->margin_m) || options->margin_m<.25f || options->margin_m>10.f ||
+       ((options->flags&AP_NAV_APPROACH) && options->margin_m+.8f>=a->settings.approach_radius_m))
+        return AP_BAD_SETTINGS;
+    a->navigation=*options;
+    Maneuver_Cancel(&a->maneuvers);
+    return AP_OK;
+}
 AP_Result Autopilot_ApplySettings(Autopilot *a,const AP_Settings *s) {
     if(!a->initialized || !a->rc_ok || a->mode!=RC_SAVE || a->mission.session) return AP_BAD_MODE;
-    if(!AP_SettingsValid(s)) return AP_BAD_SETTINGS;
+    if(!AP_SettingsValid(s) || ((a->navigation.flags&AP_NAV_APPROACH) &&
+        a->navigation.margin_m+.8f>=s->approach_radius_m)) return AP_BAD_SETTINGS;
     if(a->last_rc_channels_valid &&
        (s->ibus_fs_channel!=a->settings.ibus_fs_channel || s->ibus_fs_value!=a->settings.ibus_fs_value ||
         s->ibus_fs_tolerance!=a->settings.ibus_fs_tolerance) &&
        AP_SettingsFailsafeMatches(s,a->last_rc_channels,a->last_rc_channels_valid)) return AP_BAD_SETTINGS;
+    /* A changed rudder calibration or compass invalidates the turn model. */
+    if(a->settings.rudder_direction!=s->rudder_direction ||
+       a->settings.auto_rudder_min_us!=s->auto_rudder_min_us ||
+       a->settings.auto_rudder_max_us!=s->auto_rudder_max_us ||
+       a->settings.heading_offset_deg!=s->heading_offset_deg ||
+       a->settings.declination_deg!=s->declination_deg)
+        memset(&a->maneuvers,0,sizeof(a->maneuvers));
     a->settings=*s; memset(&a->course_hold,0,sizeof(a->course_hold)); a->pending_save=1; return AP_OK;
 }
 int Autopilot_Flush(Autopilot *a) {
@@ -120,6 +150,48 @@ static int limits_valid(const ActuatorConfig *c) {
 static uint16_t rudder_pwm(float command,const ActuatorConfig *c) {
     command=Nav_Clamp(command,-1,1);
     return (uint16_t)(c->center_us+command*(command>=0?c->auto_rudder_max-c->center_us:c->center_us-c->auto_rudder_min)+.5f);
+}
+static AP_Result start_rc_mission(Autopilot *a,const RcState *rc,const GPS_Data *g,
+    const OrientationData *o,uint32_t now) {
+    const Waypoint *target=Waypoints_Get(&a->waypoints,rc->command_point);
+    const Waypoint *home=Waypoints_Get(&a->waypoints,0);
+    /* A second delivery must not overwrite the live line. The operator can
+       always take over via SWC. A new Home request is checked on every RTL. */
+    if(a->line.active && rc->command_point) return AP_LINE_RISK;
+    AP_Result result=Mission_StartGuided(&a->mission,target,home,rc->command_point,
+        rc->last_command==3,g,o,&a->settings,a->gps_ok,now,&a->navigation,&a->maneuvers);
+    if(result!=AP_OK) return result;
+    Maneuver_Cancel(&a->maneuvers);
+    a->scan.active=0;
+    a->line.recording=0;
+    if(a->mission.delivery && (a->navigation.flags&AP_NAV_LINE_GUARD)) {
+        LineGuard_Begin(&a->line,g,a->navigation.angler,a->navigation.angler_known,
+                        a->navigation.margin_m);
+        a->line_status=LINE_UNKNOWN;
+    }
+    return AP_OK;
+}
+/* Run AFTER mission transitions but before publishing any automatic thrust.
+   GPS recovery, the RC wait timer and explicit Home all use this same gate. */
+static void protect_line(Autopilot *a,const GPS_Data *g,const OrientationData *o,uint32_t now) {
+    Mission *m=&a->mission;
+    if(a->line.recording) {
+        if(m->state==MISSION_DROP) LineGuard_Drop(&a->line,g);
+        else if(m->state==MISSION_TRAVEL || m->state==MISSION_APPROACH) LineGuard_Record(&a->line,g);
+        else a->line.recording=0;
+    }
+    if(!a->line.active) return;
+    if(m->state==MISSION_HOME_REACHED) {
+        a->line.active=0;
+        return;
+    }
+    if(m->state!=MISSION_RETURN && !(m->state==MISSION_ANCHOR && m->anchor_moving)) return;
+    NavPoint here=Nav_Position(g);
+    if(Nav_Distance(here,m->home)<=a->settings.arrival_radius_m) return;
+    a->line_status=LineGuard_CheckMotion(&a->line,g,Nav_Heading(o,&a->settings),
+                                         m->home,&a->settings,now);
+    if(a->line_status!=LINE_CLEAR)
+        Mission_Stop(m,a->line_status==LINE_RISK?AP_LINE_RISK:AP_LINE_UNKNOWN);
 }
 void Autopilot_Update(Autopilot *a,ActuatorState *out,const ActuatorConfig *limits,
     const RcState *rc,const uint16_t ch[10],uint8_t rc_ok,const GPS_Data *g,
@@ -167,6 +239,10 @@ void Autopilot_Update(Autopilot *a,ActuatorState *out,const ActuatorConfig *limi
     if(!automatic) {
         if(a->mission.hopper_valid) out->hopper_us=(uint16_t)a->settings.hopper_closed_us;
         Mission_Cancel(&a->mission); a->scan.active=0;
+        if(rc_ok && (rc->mode==RC_MANUAL || rc->mode==RC_SAVE)) {
+            a->line.active=a->line.recording=0;
+            a->line_status=LINE_UNKNOWN;
+        }
     }
     a->settings_ok=limits_valid(limits);
     if(!a->settings_ok) {
@@ -195,8 +271,7 @@ void Autopilot_Update(Autopilot *a,ActuatorState *out,const ActuatorConfig *limi
             }
         } else if(rc_ok && rc->mode==RC_GO && (rc->last_command==3 || rc->last_command==4)) {
             uint8_t was_dumping=a->mission.hopper_valid;
-            a->result=Mission_Start(&a->mission,&a->waypoints,rc->command_point,rc->last_command==3,g,o,&a->settings,a->gps_ok,now);
-            if(a->result==AP_OK) a->scan.active=0;
+            a->result=start_rc_mission(a,rc,g,o,now);
             if(a->result==AP_OK && was_dumping) out->hopper_us=(uint16_t)a->settings.hopper_closed_us;
         }
         a->command_status.command_result=a->result;
@@ -213,21 +288,26 @@ void Autopilot_Update(Autopilot *a,ActuatorState *out,const ActuatorConfig *limi
     if(automatic && a->mission.session) {
         AP_Settings mission_settings=a->settings;
         if(a->scan.active) {
+            mission_settings.scan_fraction=SmartScan_Throttle(&a->smart_scan,&a->scan,&a->settings,g,now);
             mission_settings.cruise_fraction=fminf(mission_settings.cruise_fraction,mission_settings.scan_fraction);
             mission_settings.approach_fraction=fminf(mission_settings.approach_fraction,mission_settings.scan_fraction);
             mission_settings.departure_fraction=fminf(mission_settings.departure_fraction,mission_settings.scan_fraction);
         }
         uint32_t events=a->mission.event_count;
         uint8_t was_dumping=a->mission.hopper_valid;
-        if(elapsed>=20 || !a->gps_ok || !Nav_OrientationValid(o,&a->settings,now))
-            Mission_Update(&a->mission,g,o,&mission_settings,a->gps_ok,rc_ok && !recovering,now,elapsed*.001f);
+        if(elapsed>=20 || !a->gps_ok || !Nav_OrientationValid(o,&a->settings,now)) {
+            Mission_UpdateGuided(&a->mission,g,o,&mission_settings,a->gps_ok,
+                rc_ok && !recovering,now,elapsed*.001f,&a->maneuvers);
+            protect_line(a,g,o,now);
+        }
         if(a->scan.active) {
             if(a->mission.state==MISSION_STOPPED || a->mission.state==MISSION_RETURN) a->scan.active=0;
             else if(a->mission.state==MISSION_COMPLETE || a->mission.state==MISSION_WAIT_RC) {
                 if(++a->scan.index>=a->scan.count) a->scan.active=0;
                 else {
                     Waypoint target={a->scan.route[a->scan.index],1,APPROACH_STRAIGHT};
-                    a->result=Mission_StartTarget(&a->mission,&target,home,255,0,g,o,&mission_settings,a->gps_ok,now);
+                    a->result=Mission_StartGuided(&a->mission,&target,home,255,0,g,o,&mission_settings,
+                        a->gps_ok,now,&a->navigation,NULL);
                     if(a->result!=AP_OK) {
                         a->scan.active=0;
                         Mission_Stop(&a->mission,a->result);
@@ -235,6 +315,8 @@ void Autopilot_Update(Autopilot *a,ActuatorState *out,const ActuatorConfig *limi
                 }
             }
         }
+        /* Do not accumulate an autonomous throttle ramp behind the interlock. */
+        if(out->esc_blocked & ESC_BLOCK_FORWARD) a->mission.motor=0;
         out->motor_us=(uint16_t)(limits->center_us+Nav_Clamp(a->mission.motor,0,1)*(limits->auto_motor_max-limits->center_us)+.5f);
         out->rudder_us=rudder_pwm(a->mission.rudder*a->settings.rudder_direction,limits);
         if(a->mission.hopper_valid) out->hopper_us=a->mission.hopper_us;
@@ -247,9 +329,15 @@ void Autopilot_Update(Autopilot *a,ActuatorState *out,const ActuatorConfig *limi
     finish_update(a,out,rc,rc_ok,g,o,now);
 }
 
-AP_Result Autopilot_StartScan(Autopilot *a,const NavPoint corners[4],const GPS_Data *g,
-    const OrientationData *o,uint32_t now) {
+static AP_Result start_scan(Autopilot *a,const NavPoint corners[4],const GPS_Data *g,
+    const OrientationData *o,uint32_t now,const SmartScanProfile *profile) {
     if(!a->initialized || !a->rc_ok || a->mode!=RC_GO) return AP_BAD_MODE;
+    /* A valid scan may replace another scan, never a live RC mission or a
+       latched fault. In the same foreground pass a valid RC Go wins. */
+    if(a->line.active || a->mission.hopper_valid ||
+       (!a->scan.active && a->mission.session && a->mission.state!=MISSION_IDLE &&
+        a->mission.state!=MISSION_COMPLETE && a->mission.state!=MISSION_HOME_REACHED))
+        return AP_BAD_MODE;
     if(!Nav_GpsValid(g,&a->settings,now) || !a->gps_ok) return AP_NO_GPS;
     if(!Nav_OrientationValid(o,&a->settings,now)) return AP_NO_ORIENTATION;
     const Waypoint *home=Waypoints_Get(&a->waypoints,0);
@@ -261,8 +349,11 @@ AP_Result Autopilot_StartScan(Autopilot *a,const NavPoint corners[4],const GPS_D
     /* Foreground-only, non-reentrant staging: 128 points do not belong on the
        MCU's small stack. No live mission/plan/hopper changes before acceptance. */
     static ScanPlan candidate;
-    if(!Scan_Build(&candidate,corners,a->settings.scan_spacing_m,a->settings.max_mission_distance_m)) return AP_BAD_COMMAND;
-    Mission trial={0};
+    static SmartScan scan_trial;
+    if(!SmartScan_Build(&candidate,&scan_trial,corners,&a->settings,profile,now) ||
+       (profile && !scan_trial.adaptive))
+        return AP_BAD_COMMAND;
+    static Mission trial;
     GPS_Data position=*g;
     for(unsigned i=0;i<candidate.count;++i) {
         Waypoint target={candidate.route[i],1,APPROACH_STRAIGHT};
@@ -272,14 +363,23 @@ AP_Result Autopilot_StartScan(Autopilot *a,const NavPoint corners[4],const GPS_D
         position.longitude_e7=target.position.lon_e7;
     }
     Waypoint first={candidate.route[0],1,APPROACH_STRAIGHT};
-    AP_Result result=Mission_StartTarget(&trial,&first,home,255,0,g,o,&a->settings,1,now);
+    AP_Result result=Mission_StartGuided(&trial,&first,home,255,0,g,o,&a->settings,1,now,&a->navigation,NULL);
     if(result!=AP_OK) return result;
-    if(a->mission.hopper_valid) a->close_hopper=1;
     /* Preserve the event counter across the transactional replacement. */
     trial.event_count=a->mission.event_count;
-    a->mission=trial; a->scan=candidate;
+    Maneuver_Cancel(&a->maneuvers);
+    a->mission=trial; a->scan=candidate; a->smart_scan=scan_trial;
     command_target(a);
     return AP_OK;
+}
+AP_Result Autopilot_StartScan(Autopilot *a,const NavPoint corners[4],const GPS_Data *g,
+    const OrientationData *o,uint32_t now) {
+    return start_scan(a,corners,g,o,now,NULL);
+}
+AP_Result Autopilot_StartSmartScan(Autopilot *a,const SmartScanProfile *profile,const GPS_Data *g,
+    const OrientationData *o,uint32_t now) {
+    if(!profile) return AP_BAD_COMMAND;
+    return start_scan(a,profile->corners,g,o,now,profile);
 }
 void Autopilot_StopScan(Autopilot *a) {
     if(a->scan.active) { a->scan.active=0; Mission_Cancel(&a->mission); command_target(a); }

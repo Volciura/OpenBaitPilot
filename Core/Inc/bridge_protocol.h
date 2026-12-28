@@ -4,6 +4,26 @@
 #define BRIDGE_FRAME_MAX 384U
 #define BRIDGE_CLOSED_SESSIONS 8U
 #define BRIDGE_COMMAND_MAX_AGE_MS 2000U
+/* Optional commands. Probe GET_NAV directly, preserving the v3 HELLO bytes. */
+enum { BRIDGE_GET_NAV=9, BRIDGE_SET_NAV=10, BRIDGE_START_SMART_SCAN=11,
+       BRIDGE_GET_MANEUVER=12, BRIDGE_LOG_INFO=13, BRIDGE_LOG_READ=14 };
+#define BRIDGE_NAV_VERSION 1U
+#define BRIDGE_LOG_VERSION 1U
+#define BRIDGE_LOG_RECORD 120U
+#define BRIDGE_LOG_CHUNK (2U*BRIDGE_LOG_RECORD)
+enum { LOG_STARTING, LOG_RECORDING, LOG_UNAVAILABLE, LOG_WRITE_FAILED, LOG_FULL };
+enum { LOG_IDLE, LOG_REQUESTED, LOG_READING, LOG_READY };
+enum { LOG_DATA, LOG_END, LOG_BUSY, LOG_READ_FAILED };
+/* A request only touches the mailbox. The SD owner can service control
+   and bridge traffic while waiting for the card without re-entering FatFs. */
+typedef struct {
+    uint64_t media_id;
+    uint32_t written, dropped, errors, last_file;
+    uint32_t request_id, request_offset, file_id, offset, size;
+    uint16_t length;
+    uint8_t status, phase, result, closed;
+    uint8_t bytes[BRIDGE_LOG_CHUNK];
+} BridgeLog;
 typedef struct { uint32_t session, closed_ms; } BridgeClosedSession;
 typedef struct {
     uint8_t encoded[BRIDGE_FRAME_MAX],cached[BRIDGE_FRAME_MAX];
@@ -13,6 +33,7 @@ typedef struct {
     /* Bounded RAM replay protection. A full unexpired history refuses a new
        session; it never evicts an identifier still inside the command window. */
     BridgeClosedSession closed[BRIDGE_CLOSED_SESSIONS];
+    BridgeLog log;
 } BridgeProtocol;
 /* COBS-delimited frames, CRC32, explicit session and monotonic request sequence.
    Returns an encoded reply length (including trailing zero), or zero. */

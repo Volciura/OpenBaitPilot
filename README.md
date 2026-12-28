@@ -1,6 +1,10 @@
 # OpenBaitPilot
 
-STM32F407VGT6 / DevEBox, HAL, STM32CubeIDE.
+STM32F407VGT6 / DevEBox, HAL, STM32CubeIDE. Текущая прошивка рассчитана на **P7 Nano, партия NextPCB ASA3**.
+
+**Перед установкой на P7 прошейте DevEBox отдельно.** На старой проводке выход PC7 управлял габаритами. На P7 к нему подключён TX ESP32-C3. При одновременной работе двух выходов возможен электрический конфликт. Новая сборка использует PE10 для габаритов и PC0 для напряжения. Испытания на P7 ещё предстоят.
+
+- [Распиновка и первый запуск P7](OpenBaitPilot_Codex_Docs/02_CUBEMX_PINOUT.md)
 
 - [Документация проекта](OpenBaitPilot_Codex_Docs/README.md)
 - [P7 Nano · заказанная версия с ESP32-S3 Nano](hardware/carrier/rev_b_pcb24_p7_nano/README.md) · [Gerber, BOM и CPL для NextPCB](hardware/carrier/rev_b_pcb24_p7_nano/nextpcb_rev0_smd5/README.md)
@@ -8,8 +12,9 @@ STM32F407VGT6 / DevEBox, HAL, STM32CubeIDE.
 - [Комплект для 3D-печати корпусов автопилота и компаса](hardware/OpenBaitPilot-P5-BNO086-print.zip) · [Направляющие P5](hardware/carrier/rev_b_pcb24/case/slide/README.md) · [Компас BNO086](hardware/compass/README.md)
 - [GPS и Power Module: подключение, конфигурация, проверка](docs/GPS_POWER_IMPLEMENTATION.md)
 - [RC и телеметрия](docs/RC_TELEMETRY_IMPLEMENTATION.md)
+- [Мотор, руль и бункер. Проверка паузы при реверсе FlyMonster 120A](docs/ACTUATOR_WIRING.md)
 
-GPS: текущие код и .ioc используют USART1 Single Wire RX через PB6, 9600 8N1, DMA. Пользователь подтвердил зелёный TXD → PB6 и жёлтый RXD → PB7; PB7 текущая прошивка не использует. Качество приёма будет проверено на улице. Power: ADC1 PA0/PA4, коэффициенты 10.1 /17.0 /0.0, Vref 3.3. Общие данные: `autopilot_state.gps` и `.power`. Аппаратная проверка новых датчиков ещё требуется; подробности по ссылке выше.
+GPS передаёт данные через PB6, USART1 Single Wire RX, 9600 8N1 с DMA. PB7 в резерве. Напряжение и ток с J12 измеряются на PC0 и PA4 соответственно. Сохранены коэффициенты 10,1 / 17,0 / 0,0 и опорное напряжение 3,3 В. Данные доступны в `autopilot_state.gps` и `autopilot_state.power`.
 
 Для сборки открыть проект в CubeIDE, Refresh, Build. Текущий исходный код не требует предварительной генерации CubeMX. Тесты логики:
 
@@ -26,13 +31,16 @@ cc -std=c11 -Wall -Wextra -Werror -fsanitize=undefined -ICore/Inc tests/test_rc_
 
 - [Реализация, подключения и испытания](docs/AUTOPILOT_IMPLEMENTATION.md)
 - [Настройки и действующий протокол Android](docs/AUTOPILOT_ANDROID_SETTINGS.md)
+- [Навигация STM32, защита лески и Smart Scan](docs/SMART_NAVIGATION.md). Профиль действует до перезапуска. Для изменения откройте «Навигация STM32» в Android при SWC=Save. Старый START_SCAN по четырём углам доступен без профиля глубин.
+- [Бортовой журнал на microSD и экспорт CSV](docs/BOAT_LOGS.md). Логи сохраняются на STM32 без телефона. В Android откройте «Настройки → Автопилот → Логи автопилота».
+- [Black Box для P7 Nano и воспроизведение на ПК](docs/BLACK_BOX.md). Для примера запустите `sh tools/blackbox/run.sh demo example-trips` и откройте `example-trips/delivery/view.html`.
 - Все host-тесты: `tests/run_host_tests.sh`.
 
-UART4: PC10 TX / PC11 RX, 115200 8N1; X2 ESP32 должен быть настроен на ту же скорость. W25Q16: SPI1 PB3/PB4/PB5, CS PA15; microSD не используется. Нерабочий PA1 не задействован.
+Мост ESP32-C3 подключён по USART6, PC6 TX → GPIO4 RX, PC7 RX ← GPIO5 TX, 115200 8N1. На W25Q16 (SPI1 PB3/PB4/PB5, CS PA15) остаются настройки и точки. Для microSD выделены PC8–PC12 и PD2, используется SDIO 1-bit. PA0 оставлен кнопке WK_UP, PA1 исключён. Интерфейс SPI2 к ESP32-S3 Nano пока не активирован.
 
 ## История проверки failsafe — 30.11.2026
 
-При потере i-BUS во всех режимах, а также аварийной остановке миссии по GPS/ориентации/таймауту габариты PC7 мигают 500 мс ON / 500 мс OFF. Диагностика: `autopilot.failsafe_flags`, `autopilot.marker_on`. Исправлены отмена миссии при восстановлении RC в Go и незапрошенный перезапуск после последовательных отказов ориентации/GPS. Все девять наборов host-тестов проходят; Debug ELF собран, на плату не загружен.
+При потере i-BUS во всех режимах, а также аварийной остановке миссии по GPS/ориентации/таймауту габариты (PE10 на P7, ранее PC7) мигают 500 мс ON / 500 мс OFF. Диагностика: `autopilot.failsafe_flags`, `autopilot.marker_on`. Исправлены отмена миссии при восстановлении RC в Go и незапрошенный перезапуск после последовательных отказов ориентации/GPS. Все девять наборов host-тестов проходят; Debug ELF собран, на плату не загружен.
 
 [ИСТОРИЯ] Это ограничение относилось к 30.11.2026. Сейчас есть RF-флаги, настраиваемый sentinel и IWDG; удержанные кадры без RF-признака по-прежнему требуют проверки приёмника. Питание по согласованному контракту остаётся только телеметрией, без автоматического RTL/STOP. [Полный результат проверки, условия срабатывания и стендовые проверки](docs/AUTOPILOT_IMPLEMENTATION.md#проверка-failsafe--30112026).
 

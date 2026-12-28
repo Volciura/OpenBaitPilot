@@ -23,6 +23,8 @@ void BenchSimulator_Process(Autopilot *a, uint32_t now) {
             memset(&a->fix_guard, 0, sizeof(a->fix_guard));
             memset(&a->course_hold, 0, sizeof(a->course_hold));
             Mission_Cancel(&a->mission);
+            Maneuver_Cancel(&a->maneuvers);
+            a->line.recording=0;
             a->scan.active=0;
             a->command_seen=rc_state.command_count;
             a->last_control_ms=now;

@@ -13,6 +13,7 @@ volatile uint8_t ibus_link_alive, ibus_channels_valid, ibus_radio_failsafe;
 volatile uint32_t ibus_range_errors, ibus_last_frame_ms, ibus_valid_frames, ibus_bad_frames;
 volatile uint16_t ibus_channels[IBUS_CHANNEL_COUNT];
 volatile uint8_t ibus_last_raw_frame[FRAME_SIZE];
+volatile IBusDiagnostics ibus_diag;
 volatile uint32_t ibus_process_calls, ibus_rx_bytes, ibus_uart_error;
 volatile uint32_t ibus_dma_remaining, ibus_dma_enabled, ibus_init_status=0xffffffffU;
 volatile uint32_t ibus_overruns, ibus_restarts, ibus_uart_errors, ibus_failsafe_frames;
@@ -78,16 +79,20 @@ static HAL_StatusTypeDef start(uint32_t now) {
 }
 static void decode_frame(uint32_t received_ms) {
     uint16_t values[14];
-    uint8_t valid=1;
+    IBusDiagnosticFrame wire;
+    wire.received_ms=received_ms;
+    uint8_t valid=1, sentinel=0;
     /* Extract receiver failsafe BEFORE masking channel data. Unflagged held
        values still require a deliberate sentinel, verified on the receiver. */
-    uint8_t failsafe=(frame[3]&0xf0U) || (frame[9]&0xf0U);
+    uint8_t flagged=(frame[3]&0xf0U) || (frame[9]&0xf0U);
     for(unsigned i=0;i<14;++i) {
         uint16_t raw=(uint16_t)frame[2+2*i] | (uint16_t)frame[3+2*i]<<8;
         uint16_t value=raw&0x0fffU;
+        wire.raw12[i]=value;
+        wire.high_bits[i]=frame[3+2*i]&0xf0U;
         if(fs_channel==i+1) {
             unsigned delta=value>fs_value?value-fs_value:fs_value-value;
-            if(delta<=fs_tolerance) failsafe=1;
+            if(delta<=fs_tolerance) sentinel=1;
         }
         values[i]=value;
         if(i>=IBUS_CHANNEL_COUNT) continue;
@@ -95,6 +100,18 @@ static void decode_frame(uint32_t received_ms) {
         if(i==1 && value>=1498 && value<=1502) value=1500;
         values[i]=value;
     }
+    /* A later good frame in this same DMA batch may replace the live flags. */
+    ibus_diag.latest=wire;
+    if(flagged) {
+        ibus_diag.last_flag=wire;
+        ++ibus_diag.flag_frames;
+    }
+    if(sentinel) {
+        ibus_diag.last_sentinel=wire;
+        ibus_diag.last_sentinel_channel=fs_channel;
+        ++ibus_diag.sentinel_frames;
+    }
+    uint8_t failsafe=flagged || sentinel;
     for(unsigned i=0;i<FRAME_SIZE;++i) ibus_last_raw_frame[i]=frame[i];
     if(valid) {
         memcpy(sample_channels,values,sizeof(sample_channels));
@@ -183,10 +200,17 @@ void IBUS_Process(void) {
         }
     }
     if(batch_reject) ibus_channels_valid=0;
-    if(!seen_frame || (uint32_t)(now-ibus_last_frame_ms)>=IBUS_TIMEOUT_MS) invalidate();
+    if(!seen_frame || (uint32_t)(now-ibus_last_frame_ms)>=IBUS_TIMEOUT_MS) {
+        if(ibus_link_alive) {
+            ibus_diag.last_timeout_ms=now;
+            ++ibus_diag.timeouts;
+        }
+        invalidate();
+    }
 }
 HAL_StatusTypeDef IBUS_Init(void) {
     ibus_radio_failsafe=0; continuity=0;
+    ibus_diag=(IBusDiagnostics){0};
     ibus_range_errors=ibus_valid_frames=ibus_bad_frames=ibus_last_frame_ms=0;
     ibus_overruns=ibus_restarts=ibus_uart_errors=ibus_failsafe_frames=0;
     for(unsigned i=0;i<IBUS_CHANNEL_COUNT;++i) ibus_channels[i]=0;

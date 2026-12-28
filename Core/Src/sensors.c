@@ -15,7 +15,7 @@ PowerMonitor power_monitor;
 volatile uint32_t gps_rx_bytes,gps_uart_errors,gps_overruns,gps_init_status;
 volatile uint32_t power_samples,power_adc_errors;
 volatile uint16_t power_adc_raw[2];
-/* Read-only snapshots for Live Expressions (GPIOA is a preprocessor macro). */
+/* Read-only snapshots for Live Expressions. */
 volatile uint32_t power_gpio_mode_bits, power_gpio_pull_bits;
 /* 1024 bytes take >1 s at 9600 baud; discard after a long foreground pause.
    Reduce this bound if increasing the UART baud rate. */
@@ -33,9 +33,9 @@ void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *h) {
 }
 void HAL_ADC_ErrorCallback(ADC_HandleTypeDef *h) { if(h==&hadc1) adc_error=1; }
 void Sensors_Process(void) {
-    /* Pack PA0 into bits 1:0 and PA4 into bits 3:2; analog = 15. */
-    power_gpio_mode_bits=(GPIOA->MODER & 3U) | (((GPIOA->MODER >> 8) & 3U) << 2);
-    power_gpio_pull_bits=(GPIOA->PUPDR & 3U) | (((GPIOA->PUPDR >> 8) & 3U) << 2);
+    /* J12: PC0 in bits 1:0, PA4 in bits 3:2. Analog = 15, no pulls = 0. */
+    power_gpio_mode_bits=(BAT_V_GPIO_Port->MODER & 3U) | (((BAT_I_GPIO_Port->MODER >> 8) & 3U) << 2);
+    power_gpio_pull_bits=(BAT_V_GPIO_Port->PUPDR & 3U) | (((BAT_I_GPIO_Port->PUPDR >> 8) & 3U) << 2);
     uint32_t now=HAL_GetTick();
     if(gps_running && (huart1.ErrorCode || !(huart1.hdmarx->Instance->CR & DMA_SxCR_EN))) {
         ++gps_uart_errors; gps_running=0; GPS_Discard(&gps_parser);

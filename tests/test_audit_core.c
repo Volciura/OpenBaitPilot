@@ -25,12 +25,27 @@ static void scan_preflight(void) {
     a.mission.hopper_valid=1; a.mission.hopper_us=2000; a.mission.phase_ms=123;
     NavPoint corners[4]={origin,Nav_Project(origin,17,0),Nav_Project(origin,17,5),Nav_Project(origin,-8,5)};
     Mission before=a.mission; ScanPlan old=a.scan;
-    assert(Autopilot_StartScan(&a,corners,&g,&o,0)==AP_TOO_FAR);
+    assert(Autopilot_StartScan(&a,corners,&g,&o,0)==AP_BAD_MODE);
     assert(!memcmp(&before,&a.mission,sizeof(before)) && !memcmp(&old,&a.scan,sizeof(old)) && !a.close_hopper);
-    /* A valid scan may still replace a delivery: B2 remains unchanged. */
+    /* B2: no scan may silently cancel an RC task, including a latched fault. */
     NavPoint good[4]={origin,Nav_Project(origin,15,0),Nav_Project(origin,15,5),Nav_Project(origin,0,5)};
+    assert(Autopilot_StartScan(&a,good,&g,&o,0)==AP_BAD_MODE);
+    assert(!memcmp(&before,&a.mission,sizeof(before)) && !a.close_hopper);
+    MissionState busy[]={MISSION_APPROACH,MISSION_TRAVEL,MISSION_DROP,MISSION_CONFIRM,
+        MISSION_RETURN,MISSION_WAIT_RC,MISSION_ANCHOR,MISSION_STOPPED};
+    a.mission.hopper_valid=0;
+    for(unsigned i=0;i<sizeof(busy)/sizeof(*busy);++i) {
+        a.mission.state=busy[i]; before=a.mission;
+        assert(Autopilot_StartScan(&a,good,&g,&o,0)==AP_BAD_MODE);
+        Autopilot_StopScan(&a);
+        assert(!memcmp(&before,&a.mission,sizeof(before)) && !a.scan.active && !a.close_hopper);
+    }
+    Mission_Cancel(&a.mission);
+    assert(Autopilot_StartScan(&a,corners,&g,&o,0)==AP_TOO_FAR);
+    assert(!a.mission.session && !a.scan.active);
     assert(Autopilot_StartScan(&a,good,&g,&o,0)==AP_OK);
-    assert(a.scan.active && a.close_hopper && a.command_status.trip_type==AP_TRIP_SCAN);
+    assert(Autopilot_StartScan(&a,good,&g,&o,0)==AP_OK);
+    assert(a.scan.active && !a.close_hopper && a.command_status.trip_type==AP_TRIP_SCAN);
     before=a.mission; old=a.scan;
     assert(Autopilot_StartScan(&a,corners,&g,&o,0)==AP_TOO_FAR);
     assert(!memcmp(&before,&a.mission,sizeof(before)) && !memcmp(&old,&a.scan,sizeof(old)));

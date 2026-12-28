@@ -16,16 +16,21 @@ void MX_ADC1_Init(void) {
     hadc1.Init.EOCSelection=ADC_EOC_SEQ_CONV;
     if(HAL_ADC_Init(&hadc1)!=HAL_OK) Error_Handler();
     ADC_ChannelConfTypeDef c={0};
-    c.Channel=ADC_CHANNEL_0; c.Rank=1; c.SamplingTime=ADC_SAMPLETIME_480CYCLES;
+    /* P7 J12: keep DMA order [voltage, current] when moving VOLTAGE to PC0. */
+    c.Channel=ADC_CHANNEL_10; c.Rank=1; c.SamplingTime=ADC_SAMPLETIME_480CYCLES;
     if(HAL_ADC_ConfigChannel(&hadc1,&c)!=HAL_OK) Error_Handler();
     c.Channel=ADC_CHANNEL_4; c.Rank=2;
     if(HAL_ADC_ConfigChannel(&hadc1,&c)!=HAL_OK) Error_Handler();
 }
 void HAL_ADC_MspInit(ADC_HandleTypeDef *h) {
     if(h->Instance!=ADC1) return;
-    __HAL_RCC_ADC1_CLK_ENABLE(); __HAL_RCC_GPIOA_CLK_ENABLE();
-    GPIO_InitTypeDef g={0}; g.Pin=GPIO_PIN_0|GPIO_PIN_4; g.Mode=GPIO_MODE_ANALOG; g.Pull=GPIO_NOPULL;
-    HAL_GPIO_Init(GPIOA,&g);
+    __HAL_RCC_ADC1_CLK_ENABLE();
+    __HAL_RCC_GPIOC_CLK_ENABLE();
+    __HAL_RCC_GPIOA_CLK_ENABLE();
+    GPIO_InitTypeDef g={.Pin=BAT_V_Pin, .Mode=GPIO_MODE_ANALOG, .Pull=GPIO_NOPULL};
+    HAL_GPIO_Init(BAT_V_GPIO_Port,&g);
+    g.Pin=BAT_I_Pin;
+    HAL_GPIO_Init(BAT_I_GPIO_Port,&g);
     hdma_adc1.Instance=DMA2_Stream0;
     hdma_adc1.Init.Channel=DMA_CHANNEL_0;
     hdma_adc1.Init.Direction=DMA_PERIPH_TO_MEMORY;
@@ -41,6 +46,8 @@ void HAL_ADC_MspInit(ADC_HandleTypeDef *h) {
 }
 void HAL_ADC_MspDeInit(ADC_HandleTypeDef *h) {
     if(h->Instance!=ADC1) return;
-    __HAL_RCC_ADC1_CLK_DISABLE(); HAL_GPIO_DeInit(GPIOA,GPIO_PIN_0|GPIO_PIN_4);
+    __HAL_RCC_ADC1_CLK_DISABLE();
+    HAL_GPIO_DeInit(BAT_V_GPIO_Port,BAT_V_Pin);
+    HAL_GPIO_DeInit(BAT_I_GPIO_Port,BAT_I_Pin);
     HAL_DMA_DeInit(h->DMA_Handle);
 }

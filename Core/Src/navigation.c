@@ -7,7 +7,12 @@ OrientationData orientation_data;
 void Orientation_Publish(const OrientationData *o) { orientation_data=*o; }
 float Nav_Clamp(float v,float lo,float hi) { return v<lo?lo:v>hi?hi:v; }
 float Nav_Wrap180(float a) { a=fmodf(a+180,360); if(a<0) a+=360; return a-180; }
-float Nav_Wrap360(float a) { a=fmodf(a,360); return a<0?a+360:a; }
+float Nav_Wrap360(float a) {
+    a=fmodf(a,360);
+    if(a<0) a+=360;
+    /* Adding a tiny negative heading to 360 can round to exactly 360. */
+    return a>=360?0:a;
+}
 NavPoint Nav_Position(const GPS_Data *g) { return (NavPoint){g->latitude_e7,g->longitude_e7}; }
 int Nav_PointValid(NavPoint p) { return p.lat_e7>=-850000000 && p.lat_e7<=850000000 && p.lon_e7>=-1800000000 && p.lon_e7<=1800000000; }
 void Nav_Offset(NavPoint a,NavPoint b,float *n,float *e) {
@@ -57,15 +62,30 @@ int Nav_CheckFix(NavFixGuard *s,const GPS_Data *g,const AP_Settings *c,uint32_t 
 float Nav_Heading(const OrientationData *o,const AP_Settings *c) { return Nav_Wrap360(o->heading_deg+c->heading_offset_deg+c->declination_deg); }
 void Heading_Reset(HeadingController *s,float output) { memset(s,0,sizeof(*s)); s->output=Nav_Clamp(output,-1,1); }
 float Heading_Update(HeadingController *s,float desired,const OrientationData *o,const AP_Settings *c,float dt) {
+    return Heading_UpdateScheduled(s,desired,o,c,dt,0);
+}
+float Heading_UpdateScheduled(HeadingController *s,float desired,const OrientationData *o,
+    const AP_Settings *c,float dt,float trim) {
     if(!isfinite(desired) || !isfinite(dt) || dt<=0 || dt>.1f) { Heading_Reset(s,0); return 0; }
     if(!s->initialized) { s->initialized=1; s->target=Nav_Heading(o,c); }
     s->target=Nav_Wrap360(s->target+Nav_Clamp(Nav_Wrap180(desired-s->target),-c->target_slew_dps*dt,c->target_slew_dps*dt));
     float rate=Nav_Clamp(Nav_Wrap180(s->target-Nav_Heading(o,c))*c->heading_kp,-c->max_yaw_dps,c->max_yaw_dps);
     float error=rate-o->yaw_rate_dps;
-    float integral=Nav_Clamp(s->integral+error*c->yaw_ki*dt,-c->yaw_i_limit,c->yaw_i_limit);
-    float raw=error*c->yaw_kp+integral;
+    /* Limit gain changes to 3%/s. For a lively yaw response reduce only
+       integral buildup, preserving proportional damping. For slower turns
+       transfer P gain changes to the integrator within its authority. */
+    trim=isfinite(trim)?Nav_Clamp(trim,-.1f,.05f):0;
+    if(trim>0 && (c->yaw_kp*1.05f>.2f || c->yaw_ki*1.05f>.1f)) trim=0;
+    float old_p=s->gain_trim>0?s->gain_trim:0;
+    s->gain_trim+=Nav_Clamp(trim-s->gain_trim,-.03f*dt,.03f*dt);
+    float new_p=s->gain_trim>0?s->gain_trim:0;
+    if(old_p!=new_p && c->yaw_ki>0)
+        s->integral=Nav_Clamp(s->integral+error*c->yaw_kp*(old_p-new_p),-c->yaw_i_limit,c->yaw_i_limit);
+    float kp=c->yaw_kp*(1+new_p),ki=c->yaw_ki*(1+s->gain_trim);
+    float integral=Nav_Clamp(s->integral+error*ki*dt,-c->yaw_i_limit,c->yaw_i_limit);
+    float raw=error*kp+integral;
     if(fabsf(raw)<=1 || raw*error<0) s->integral=integral;
-    float output=Nav_Clamp(error*c->yaw_kp+s->integral,-1,1);
+    float output=Nav_Clamp(error*kp+s->integral,-1,1);
     s->output+=Nav_Clamp(output-s->output,-c->rudder_slew_per_s*dt,c->rudder_slew_per_s*dt);
     return s->output;
 }

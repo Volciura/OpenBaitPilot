@@ -1,4 +1,7 @@
 # OpenBaitPilot — пакет контекста для Codex
+
+**Текущая плата — [P7 Nano, партия NextPCB ASA3](02_CUBEMX_PINOUT.md).** Распиновка UART4 и PC7 для габаритов в раннем ТЗ и `hardware/carrier/connections.csv` относится к проводному прототипу. Для P7 используйте [таблицу цепей заказа](../hardware/carrier/rev_b_pcb24_p7_nano/signals.csv).
+
 Срез решений по состоянию на 2026-11-04. Три репозитория: `OpenBaitPilot` (STM32F407), `OpenBaitPilotWiFiBridge` (ESP32-C3), `OpenBaitPilotAndroidApp` (Android). Основной репозиторий: https://github.com/Volciura/OpenBaitPilot.git .
 
 **Метки:** [РЕШЕНО] согласовано; [ПРОВЕРЕНО] подтверждено железом/скриншотом; [ПЛАН] предстоит сделать; [УТОЧНИТЬ] нет утвержденного решения; [ИСТОРИЯ] старое поведение Runferry/Pixhawk, не копировать слепо.

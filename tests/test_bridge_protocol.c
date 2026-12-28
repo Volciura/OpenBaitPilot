@@ -6,6 +6,9 @@
 static void w16(uint8_t *p,uint16_t v) { p[0]=v; p[1]=v>>8; }
 static void w32(uint8_t *p,uint32_t v) { for(unsigned i=0;i<4;++i) p[i]=v>>(8*i); }
 static void wf(uint8_t *p,float f) { uint32_t v; memcpy(&v,&f,4); w32(p,v); }
+static uint16_t read16(const uint8_t *p) { return (uint16_t)(p[0]|p[1]<<8); }
+static uint32_t read32(const uint8_t *p) { return read16(p)|(uint32_t)read16(p+2)<<16; }
+static float read_float(const uint8_t *p) { uint32_t v=read32(p); float f; memcpy(&f,&v,4); return f; }
 static size_t frame(uint8_t *out,uint8_t type,uint32_t session,uint32_t seq,uint32_t now,const uint8_t *data,size_t n) {
     uint8_t raw[384]={1,type}; w16(raw+2,n); w32(raw+4,session); w32(raw+8,seq); w32(raw+12,now);
     if(n) { memcpy(raw+16,data,n); }
@@ -21,7 +24,8 @@ static uint8_t decoded_reply[384];
 static AP_Result result(const uint8_t *encoded,size_t n) {
     uint8_t *raw=decoded_reply; size_t r=0,w=0;
     while(r<n-1) { unsigned code=encoded[r++]; for(unsigned i=1;i<code;++i) raw[w++]=encoded[r++]; if(code!=255 && r<n-1) raw[w++]=0; }
-    assert(w>=22); return (AP_Result)(raw[16]|raw[17]<<8);
+    assert(w>=22 && w==20U+read16(raw+2) && AP_Crc32(raw,w-4)==read32(raw+w-4));
+    return (AP_Result)read16(raw+16);
 }
 static size_t feed(BridgeProtocol *p,Autopilot *a,uint8_t *req,size_t n,uint8_t *reply,uint32_t now) {
     GPS_Data g={0}; OrientationData o={0}; size_t count=0;
@@ -147,6 +151,239 @@ static void test_wire_compatibility(void) {
     assert(result(reply,r)==AP_OK && decoded_reply[20]==0);
 }
 
+/* Exercise optional commands through the full COBS/CRC parser. A timestamp
+   before rollover is still usable when the transaction arrives just after it. */
+enum { NAV_SESSION=913, NAV_NOW=1000 };
+static const NavPoint home={500000000,-300000000};
+typedef struct {
+    Autopilot a;
+    BridgeProtocol link;
+    GPS_Data gps;
+    OrientationData imu;
+} NavClient;
+static void connect_nav(NavClient *f) {
+    memset(f,0,sizeof(*f));
+    Autopilot_Init(&f->a,0,0);
+    f->a.mode=RC_SAVE;
+    f->a.rc_ok=f->a.gps_ok=f->a.waypoints.selected=1;
+    f->a.waypoints.lakes[0].points[0]=(Waypoint){home,1,APPROACH_STRAIGHT};
+    f->gps=(GPS_Data){.latitude_e7=home.lat_e7,.longitude_e7=home.lon_e7,
+        .valid=1,.fix_quality=1,.satellites=10,.hdop=.8f,.motion_valid=1,.course_valid=1,
+        .speed_mps=1.25f,.course_deg=12,.rmc_ms=NAV_NOW-40,.gga_ms=NAV_NOW,
+        .epoch_tracked=1,.fix_sequence=73,.last_new_fix_ms=NAV_NOW};
+    f->imu=(OrientationData){.heading_valid=1,.gyro_valid=1,.timestamp_ms=NAV_NOW-10,
+        .heading_deg=356,.yaw_rate_dps=-2.5f};
+    hello(&f->link,&f->a,NAV_SESSION,NAV_NOW,AP_OK);
+}
+static void issue(NavClient *f,unsigned type,const uint8_t *data,size_t len,
+    uint32_t age,int repeat,AP_Result expected) {
+    uint8_t req[BRIDGE_FRAME_MAX],reply[BRIDGE_FRAME_MAX];
+    uint32_t seq=f->link.last_seq+(repeat?0U:1U);
+    size_t n=frame(req,type,NAV_SESSION,seq,NAV_NOW-age,data,len);
+    Autopilot before;
+    memcpy(&before,&f->a,sizeof(before));
+    size_t r=0;
+    for(size_t i=0;i<n;++i) {
+        assert(!r);
+        r=BridgeProtocol_Feed(&f->link,req[i],&f->a,&f->gps,&f->imu,NAV_NOW,reply);
+    }
+    assert(r && result(reply,r)==expected);
+    assert(decoded_reply[0]==1 && decoded_reply[1]==(type|128));
+    assert(read32(decoded_reply+4)==NAV_SESSION && read32(decoded_reply+8)==seq);
+    size_t extra=expected!=AP_OK?0:type==9?48:type==12?54:type==4?58:0;
+    assert(read16(decoded_reply+2)==2+extra);
+    if(expected!=AP_OK || repeat || extra)
+        assert(!memcmp(&before,&f->a,sizeof(before)));
+}
+static void test_navigation_options(void) {
+    NavClient f;
+    connect_nav(&f);
+    const uint8_t *p=decoded_reply+18;
+    uint8_t data[17]={1,15,1,0};
+    w32(data+4,home.lat_e7); w32(data+8,home.lon_e7); wf(data+12,.25f);
+    issue(&f,9,NULL,0,0,0,AP_OK);
+    assert(p[0]==1 && !p[1] && !p[2] && p[3]==15 && read_float(p+12)==1);
+    assert(p[16]==LINE_UNKNOWN && !p[17] && p[18]==RC_SAVE && p[19]);
+    issue(&f,9,data,1,0,0,AP_BAD_COMMAND);
+    issue(&f,10,data,16,2001,0,AP_TIMEOUT);
+    issue(&f,10,data,16,UINT32_MAX,0,AP_TIMEOUT);
+    issue(&f,10,data,16,2000,0,AP_OK);
+    assert(f.a.navigation.flags==15 && !f.a.pending_save && f.a.navigation.margin_m==.25f);
+    f.a.maneuvers.armed=1; /* A real replacement would reset this observation. */
+    issue(&f,10,data,16,2000,1,AP_OK);
+    assert(f.a.maneuvers.armed);
+    wf(data+12,1);
+    issue(&f,10,data,16,2000,1,AP_BAD_COMMAND);
+    issue(&f,9,NULL,0,5000,0,AP_OK);
+    assert(!memcmp(p,data,3) && !memcmp(p+4,data+4,8) && read_float(p+12)==.25f);
+    issue(&f,10,data,15,0,0,AP_BAD_COMMAND);
+    issue(&f,10,data,17,0,0,AP_BAD_COMMAND);
+    const uint8_t invalid[]={2,16,2,1};
+    for(unsigned i=0;i<4;++i) {
+        uint8_t saved=data[i];
+        data[i]=invalid[i];
+        issue(&f,10,data,16,0,0,i==0 || i==3?AP_BAD_COMMAND:AP_BAD_SETTINGS);
+        data[i]=saved;
+    }
+    data[2]=0;
+    issue(&f,10,data,16,0,0,AP_BAD_SETTINGS); /* Line guard without angler */
+    data[2]=1;
+    w32(data+4,850000001);
+    issue(&f,10,data,16,0,0,AP_BAD_SETTINGS);
+    w32(data+4,home.lat_e7);
+    const float bad[]={NAN,INFINITY,.249f,4.2f,10.01f};
+    for(unsigned i=0;i<sizeof(bad)/sizeof(bad[0]);++i) {
+        wf(data+12,bad[i]);
+        issue(&f,10,data,16,0,0,AP_BAD_SETTINGS);
+    }
+    /* An old SET_SETTINGS must not invalidate an enabled approach, even
+       as part of an otherwise valid edit containing a second parameter. */
+    wf(data+12,1.2f);
+    issue(&f,10,data,16,0,0,AP_OK);
+    uint8_t params[14]={0};
+    w16(params,2); w16(params+2,19); wf(params+4,3); w16(params+8,30); wf(params+10,2);
+    issue(&f,3,params,14,0,0,AP_BAD_SETTINGS);
+    data[1]=0; wf(data+12,10);
+    f.a.mode=RC_MANUAL; issue(&f,10,data,16,0,0,AP_BAD_MODE);
+    f.a.mode=RC_GO; issue(&f,10,data,16,0,0,AP_BAD_MODE);
+    f.a.mode=RC_SAVE; f.a.rc_ok=0; issue(&f,10,data,16,0,0,AP_BAD_MODE);
+    f.a.rc_ok=1; f.a.mission.session=1; issue(&f,10,data,16,0,0,AP_BAD_MODE);
+    f.a.mission.session=0; issue(&f,10,data,16,0,0,AP_OK);
+    assert(!f.a.navigation.flags && f.a.navigation.margin_m==10 && !f.a.pending_save);
+    issue(&f,3,params,14,0,0,AP_OK);
+    assert(f.a.settings.approach_radius_m==2 && f.a.settings.heading_kp==3);
+}
+static void test_navigation_logs(void) {
+    NavClient f;
+    connect_nav(&f);
+    const uint8_t *p=decoded_reply+18;
+    uint8_t params[14]={0},index[2]={0};
+    w16(params,2); w16(params+2,25); wf(params+4,15); w16(params+8,26); wf(params+10,-4);
+    issue(&f,3,params,14,0,0,AP_OK);
+    issue(&f,4,NULL,0,0,0,AP_OK);
+    assert(read_float(decoded_reply+56)==356); /* Legacy STATUS remains raw. */
+    f.a.maneuvers.accepted=70001; f.a.maneuvers.rejected=1234;
+    issue(&f,9,NULL,0,0,0,AP_OK);
+    assert(read_float(p+44)==7 && read32(p+36)==70001 && read32(p+40)==1234);
+    f.imu.simulated=1; issue(&f,9,NULL,0,0,0,AP_OK); assert(isnan(read_float(p+44)));
+    f.imu.simulated=0; f.imu.timestamp_ms=0;
+    issue(&f,9,NULL,0,0,0,AP_OK); assert(isnan(read_float(p+44)));
+    issue(&f,12,index,1,0,0,AP_NO_POINT);
+    issue(&f,12,index,0,0,0,AP_BAD_COMMAND);
+    issue(&f,12,index,2,0,0,AP_BAD_COMMAND);
+    for(unsigned i=0;i<MANEUVER_LOG_CAPACITY+1;++i) {
+        uint32_t now=NAV_NOW-MANEUVER_LOG_CAPACITY*10+i*10;
+        f.gps.rmc_ms=now-40; f.gps.gga_ms=f.gps.last_new_fix_ms=now;
+        f.gps.fix_sequence=73+i;
+        f.imu.timestamp_ms=now-4;
+        Maneuver_Update(&f.a.maneuvers,&f.gps,&f.imu,&f.a.settings,now,0,
+            1600,1500,1000,MANEUVER_LOADED,i!=1);
+    }
+    f.a.rc_ok=0;
+    issue(&f,12,index,1,5000,0,AP_OK);
+    assert(p[0]==1 && p[1]==64 && p[2]==MANEUVER_LOADED && p[3]==3);
+    assert(read32(p+4)==NAV_NOW && read32(p+8)==NAV_NOW && read32(p+12)==137 && read32(p+16)==NAV_NOW-4);
+    assert((int32_t)read32(p+20)==home.lat_e7 && (int32_t)read32(p+24)==home.lon_e7);
+    assert(read_float(p+28)==1.25f && read_float(p+32)==12 && read_float(p+36)==7);
+    assert(read_float(p+40)==-2.5f && read_float(p+44)==.8f);
+    assert(read16(p+48)==1600 && read16(p+50)==1500 && read16(p+52)==1000);
+    index[0]=63;
+    issue(&f,12,index,1,0,0,AP_OK);
+    assert(read32(p+12)==74 && p[3]==2); /* Oldest retained, rejected but course present. */
+    index[0]=64; issue(&f,12,index,1,0,0,AP_NO_POINT);
+    index[0]=255; issue(&f,12,index,1,0,0,AP_NO_POINT);
+}
+static void test_survey_command(void) {
+    NavClient f;
+    connect_nav(&f);
+    const uint8_t *p=decoded_reply+18;
+    const NavPoint corners[]={home,Nav_Project(home,40,0),Nav_Project(home,40,20),Nav_Project(home,0,20)};
+    uint8_t survey[56+12*SMART_SCAN_BANDS]={1,2};
+    for(unsigned i=0;i<4;++i) {
+        w32(survey+4+8*i,corners[i].lat_e7);
+        w32(survey+8+8*i,corners[i].lon_e7);
+    }
+    wf(survey+36,60); wf(survey+40,1); wf(survey+44,1.2f);
+    wf(survey+48,.7f); wf(survey+52,500);
+    for(unsigned i=0;i<SMART_SCAN_BANDS;++i) {
+        wf(survey+56+12*i,i?8:4); wf(survey+60+12*i,i?1:.8f);
+    }
+    issue(&f,11,survey,80,0,0,AP_BAD_MODE);
+    f.a.mode=RC_GO; f.a.rc_ok=0; issue(&f,11,survey,80,0,0,AP_BAD_MODE);
+    f.a.rc_ok=1; f.a.mission.session=1; f.a.mission.state=MISSION_TRAVEL;
+    issue(&f,11,survey,80,0,0,AP_BAD_MODE);
+    issue(&f,6,survey+4,32,0,0,AP_BAD_MODE);
+    /* Go-left finished with RC present. Neither an infeasible survey nor
+       a bad legacy polygon can cancel the completed trip or reset events. */
+    f.a.mission.state=MISSION_COMPLETE; f.a.mission.point=4; f.a.mission.event_count=37;
+    f.a.mission.target=corners[2];
+    wf(survey+52,1);
+    issue(&f,11,survey,80,0,0,AP_BAD_COMMAND);
+    wf(survey+52,500);
+    uint8_t malformed[32]={0};
+    issue(&f,6,malformed,sizeof(malformed),0,0,AP_TOO_FAR);
+    memcpy(malformed,survey+4,32); memcpy(malformed+24,malformed,8);
+    issue(&f,6,malformed,sizeof(malformed),0,0,AP_BAD_COMMAND);
+    f.a.rc_ok=0;
+    issue(&f,11,survey,80,0,0,AP_BAD_MODE);
+    f.a.rc_ok=1;
+    f.a.mission.session=0; f.a.line.active=1;
+    issue(&f,11,survey,80,0,0,AP_BAD_MODE);
+    f.a.line.active=0; f.a.gps_ok=0; issue(&f,11,survey,80,0,0,AP_NO_GPS);
+    f.a.gps_ok=1; f.imu.simulated=1; issue(&f,11,survey,80,0,0,AP_NO_ORIENTATION);
+    f.imu.simulated=0;
+    w16(survey+2,28000); /* Includes another two seconds in transit. */
+    issue(&f,11,survey,80,2000,0,AP_OK);
+    assert(f.a.scan.active && f.a.scan.count==12 && f.a.smart_scan.adaptive);
+    assert(f.a.smart_scan.speed_cm_s[0]<f.a.smart_scan.speed_cm_s[5]);
+    f.a.scan.index=2;
+    issue(&f,11,survey,80,2000,1,AP_OK);
+    assert(f.a.scan.index==2);
+    w16(survey+2,28001);
+    issue(&f,11,survey,80,2000,1,AP_BAD_COMMAND);
+    issue(&f,11,survey,80,2000,0,AP_TIMEOUT);
+    w16(survey+2,0);
+    issue(&f,11,survey,80,2001,0,AP_TIMEOUT);
+    issue(&f,11,survey,79,0,0,AP_BAD_COMMAND);
+    issue(&f,11,survey,81,0,0,AP_BAD_COMMAND);
+    survey[0]=2; issue(&f,11,survey,80,0,0,AP_BAD_COMMAND);
+    survey[0]=1; survey[1]=0; issue(&f,11,survey,56,0,0,AP_BAD_COMMAND);
+    survey[1]=SMART_SCAN_BANDS+1; issue(&f,11,survey,sizeof(survey),0,0,AP_BAD_COMMAND);
+    survey[1]=2;
+    const unsigned fields[]={36,40,44,48,52,68,72,76};
+    for(unsigned i=0;i<sizeof(fields)/sizeof(fields[0]);++i) {
+        uint8_t *field=survey+fields[i];
+        float saved=read_float(field);
+        wf(field,NAN); issue(&f,11,survey,80,0,0,AP_BAD_COMMAND);
+        wf(field,saved);
+    }
+    wf(survey+52,1); issue(&f,11,survey,80,0,0,AP_BAD_COMMAND);
+    wf(survey+52,500);
+    w32(survey+28,900000001); issue(&f,11,survey,80,0,0,AP_TOO_FAR);
+    w32(survey+28,corners[3].lat_e7);
+    issue(&f,9,NULL,0,0,0,AP_OK);
+    assert(p[17] && p[18]==RC_GO && p[19] && read_float(p+20)==f.a.smart_scan.length_m);
+    assert(read_float(p+24)==f.a.smart_scan.min_step_m && read_float(p+28)==f.a.smart_scan.max_step_m);
+    assert(read_float(p+32)==f.a.smart_scan.coverage_shortfall_m);
+    /* A legacy start never inherits a survey, even with the same corners. */
+    ScanPlan fixed={0};
+    assert(Scan_Build(&fixed,corners,f.a.settings.scan_spacing_m,f.a.settings.max_mission_distance_m));
+    issue(&f,6,survey+4,32,0,0,AP_OK);
+    assert(!f.a.smart_scan.adaptive && f.a.scan.count==fixed.count && !f.a.scan.index);
+    assert(!memcmp(fixed.route,f.a.scan.route,fixed.count*sizeof(NavPoint)));
+    issue(&f,9,NULL,0,0,0,AP_OK);
+    assert(!p[17] && !read_float(p+20) && !read_float(p+32));
+    survey[1]=SMART_SCAN_BANDS;
+    issue(&f,11,survey,sizeof(survey),0,0,AP_OK);
+    assert(f.a.smart_scan.adaptive);
+    survey[1]=1;
+    issue(&f,11,survey,68,0,0,AP_OK);
+    assert(f.a.smart_scan.adaptive && f.a.mission.event_count==37);
+    issue(&f,7,NULL,0,0,0,AP_OK);
+    assert(!f.a.scan.active && !f.a.mission.session);
+    issue(&f,9,NULL,0,0,0,AP_OK); assert(!p[17]);
+}
+
 int main(void) {
     Autopilot a; Autopilot_Init(&a,0,0); a.mode=RC_SAVE; a.rc_ok=1;
     BridgeProtocol p={0}; uint8_t req[384],reply[384],cached[384],data[320]; size_t n,r;
@@ -230,5 +467,6 @@ int main(void) {
     n=frame(req,3,123,23,14020,data,8); r=feed(&p,&a,req,n,reply,14020);
     assert(result(reply,r)==AP_BAD_MODE && a.settings.home_anchor_enabled==1);
     test_closed_sessions(); test_setting_rejections(); test_wire_compatibility();
+    test_navigation_options(); test_navigation_logs(); test_survey_command();
     puts("Android bridge: framing, CRC, replay, timeout, transactions, mode checks PASS");
 }
