@@ -9,6 +9,7 @@
 #define BBX_MAX_PAYLOAD 8192U
 #define BBX_ID_BYTES 16U
 #define BBX_SYNC_MS 1000U
+#define BBX_SCAN_DONE 3U /* max_id includes all files from earlier boots */
 
 /* Zero-initialize once at boot, in SRAM. The producer runs in the foreground
    control pass, including nested passes while the SD driver waits for I/O.

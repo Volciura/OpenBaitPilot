@@ -16,10 +16,16 @@ static DWORD capacity;
 static int fail_write,protect;
 static unsigned writes,flushes;
 static void (*capture_on_write)(void);
+static void (*capture_on_read)(void);
 DSTATUS disk_initialize(BYTE dev) { return dev?STA_NOINIT:protect?STA_PROTECT:0; }
 DSTATUS disk_status(BYTE dev) { return disk_initialize(dev); }
 DRESULT disk_read(BYTE dev,BYTE *p,DWORD start,UINT n) {
     if(dev || !n || start>=capacity || n>capacity-start) return RES_PARERR;
+    if(capture_on_read) {
+        void (*callback)(void)=capture_on_read;
+        capture_on_read=NULL;
+        callback();
+    }
     memcpy(p,disk[start],n*SECTOR_SIZE);
     return RES_OK;
 }
@@ -52,6 +58,7 @@ static void prepare_disk(void) {
     capacity=SECTORS;
     protect=fail_write=0;
     capture_on_write=NULL;
+    capture_on_read=NULL;
     writes=flushes=0;
     memset(disk,0,sizeof(disk));
     BYTE *b=disk[0];

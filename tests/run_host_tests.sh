@@ -66,5 +66,7 @@ $CC $FLAGS tests/test_obp_archive.c Core/Src/obp_archive.c Core/Src/fatfs_volume
 "$BUILD_DIR/obp_archive"
 $CC $FLAGS tests/test_sd_logger.c Core/Src/sd_logger.c Core/Src/obp_archive.c Core/Src/fatfs_volume.c Core/Src/boat_log.c Core/Src/bridge_protocol.c $AUTOPILOT -lm -o "$BUILD_DIR/sd_logger"
 "$BUILD_DIR/sd_logger"
+$CC $FLAGS tests/test_sd_backup.c Core/Src/sd_backup.c Core/Src/bbx_sink.c Core/Src/sd_logger.c Core/Src/obp_archive.c Core/Src/fatfs_volume.c Core/Src/boat_log.c Core/Src/bridge_protocol.c $AUTOPILOT -lm -o "$BUILD_DIR/sd_backup"
+"$BUILD_DIR/sd_backup"
 
 sh tests/run_blackbox_tests.sh

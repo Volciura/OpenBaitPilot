@@ -2,7 +2,7 @@
 #include <string.h>
 
 enum { START=1, END=255, HEADER=20, CRC_BYTES=4, WRITE_LIMIT=512 };
-enum { SCAN_OPEN, SCAN_READ, SCAN_CLOSE, SCAN_DONE };
+enum { SCAN_OPEN, SCAN_READ, SCAN_CLOSE };
 _Static_assert(BBX_QUEUE_BYTES<=UINT16_MAX,"BBX queue index width");
 _Static_assert(HEADER+BBX_MAX_PAYLOAD+CRC_BYTES+BBX_PRIORITY_BYTES<=BBX_QUEUE_BYTES,
                "BBX queue too small");
@@ -102,7 +102,7 @@ static void scan_step(BBXSink *s) {
         }
     } else {
         r=f_closedir(&s->directory);
-        s->scan=SCAN_DONE;
+        s->scan=BBX_SCAN_DONE;
     }
     if(r!=FR_OK) fail(s,r);
 }
@@ -171,7 +171,7 @@ void BBX_Process(BBXSink *s,uint64_t media_id,uint32_t now) {
     if(s->error) return;
     if(!media_id || (s->media_id && s->media_id!=media_id)) { fail(s,FR_NOT_READY); return; }
     s->media_id=media_id;
-    if(s->scan!=SCAN_DONE) { scan_step(s); return; }
+    if(s->scan!=BBX_SCAN_DONE) { scan_step(s); return; }
     uint8_t type=s->used?s->queue[index_at(s,4)]:0;
     /* One FatFs operation per pass. A START is also a hard boundary if the
        previous END was lost, even with multiple trips already queued. */

@@ -32,7 +32,7 @@ cc -std=c11 -Wall -Wextra -Werror -fsanitize=undefined -ICore/Inc tests/test_rc_
 - [Реализация, подключения и испытания](docs/AUTOPILOT_IMPLEMENTATION.md)
 - [Настройки и действующий протокол Android](docs/AUTOPILOT_ANDROID_SETTINGS.md)
 - [Навигация STM32, защита лески и Smart Scan](docs/SMART_NAVIGATION.md). Профиль действует до перезапуска. Для изменения откройте «Навигация STM32» в Android при SWC=Save. Старый START_SCAN по четырём углам доступен без профиля глубин.
-- [Бортовой журнал на microSD и экспорт CSV](docs/BOAT_LOGS.md). Логи сохраняются на STM32 без телефона. В Android откройте «Настройки → Автопилот → Логи автопилота».
+- [Выгрузка с microSD для анализа на ПК](docs/BOAT_LOGS.md). В Android откройте «Настройки → Автопилот → Логи автопилота», нажмите «Скачать все логи для ПК» и после завершения «Сохранить ZIP для ПК». Для отдельного экспорта CSV есть упрощённая загрузка телеметрии.
 - [Black Box для P7 Nano и воспроизведение на ПК](docs/BLACK_BOX.md). Для примера запустите `sh tools/blackbox/run.sh demo example-trips` и откройте `example-trips/delivery/view.html`.
 - Все host-тесты: `tests/run_host_tests.sh`.
 

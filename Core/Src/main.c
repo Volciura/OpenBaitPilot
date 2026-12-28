@@ -40,6 +40,7 @@
 #include "bridge_protocol.h"
 #include "sd_logger.h"
 #include "blackbox.h"
+#include "sd_backup.h"
 #include "sd_disk.h"
 #include "autopilot_state.h"
 #include "safety_watchdog.h"
@@ -68,6 +69,7 @@
 static BridgeProtocol bridge_protocol;
 static SDLogger sd_logger;
 static BlackBox black_box;
+static SDBackup sd_backup;
 static uint8_t bridge_reply[BRIDGE_FRAME_MAX];
 
 /* USER CODE END PV */
@@ -218,8 +220,11 @@ int main(void)
     SD_ServiceControl();
     if(!bench_simulator_enabled && !bno086_emulator.enabled)
         SDLogger_Process(&sd_logger,&bridge_protocol.log,HAL_GetTick());
-    if(sd_logger.started)
+    if(sd_logger.started) {
         BBX_Process(&black_box.sink,bridge_protocol.log.media_id,HAL_GetTick());
+        SDBackup_Process(&sd_backup,&sd_logger,&bridge_protocol.log,&black_box.sink,
+                         &bridge_protocol.backup,HAL_GetTick());
+    }
   }
   /* USER CODE END 3 */
 }

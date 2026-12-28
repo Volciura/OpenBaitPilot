@@ -6,7 +6,11 @@
 #define BRIDGE_COMMAND_MAX_AGE_MS 2000U
 /* Optional commands. Probe GET_NAV directly, preserving the v3 HELLO bytes. */
 enum { BRIDGE_GET_NAV=9, BRIDGE_SET_NAV=10, BRIDGE_START_SMART_SCAN=11,
-       BRIDGE_GET_MANEUVER=12, BRIDGE_LOG_INFO=13, BRIDGE_LOG_READ=14 };
+       BRIDGE_GET_MANEUVER=12, BRIDGE_LOG_INFO=13, BRIDGE_LOG_READ=14,
+       BRIDGE_BACKUP_LIST=15, BRIDGE_BACKUP_READ=16 };
+#define BRIDGE_BACKUP_VERSION 1U
+#define BRIDGE_BACKUP_CHUNK 288U
+enum { BACKUP_DATA, BACKUP_END, BACKUP_BUSY, BACKUP_ERROR, BACKUP_ACTIVE };
 #define BRIDGE_NAV_VERSION 1U
 #define BRIDGE_LOG_VERSION 1U
 #define BRIDGE_LOG_RECORD 120U
@@ -24,6 +28,17 @@ typedef struct {
     uint8_t status, phase, result, closed;
     uint8_t bytes[BRIDGE_LOG_CHUNK];
 } BridgeLog;
+/* Read-only SD export. The client never supplies a path. A new random token
+   and index 0 start a listing. READ is limited to the currently listed file.
+   The SD owner alone transitions READING -> READY, even during nested polls. */
+typedef struct {
+    uint64_t media_id;
+    uint32_t session, token, index, offset;
+    uint32_t size, crc, progress, poll_ms;
+    uint16_t length;
+    uint8_t phase, command, result, detail;
+    uint8_t bytes[BRIDGE_BACKUP_CHUNK];
+} BridgeBackup;
 typedef struct { uint32_t session, closed_ms; } BridgeClosedSession;
 typedef struct {
     uint8_t encoded[BRIDGE_FRAME_MAX],cached[BRIDGE_FRAME_MAX];
@@ -34,6 +49,7 @@ typedef struct {
        session; it never evicts an identifier still inside the command window. */
     BridgeClosedSession closed[BRIDGE_CLOSED_SESSIONS];
     BridgeLog log;
+    BridgeBackup backup;
 } BridgeProtocol;
 /* COBS-delimited frames, CRC32, explicit session and monotonic request sequence.
    Returns an encoded reply length (including trailing zero), or zero. */

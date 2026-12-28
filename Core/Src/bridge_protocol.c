@@ -138,6 +138,65 @@ static AP_Result log_read(BridgeLog *log,const uint8_t *data,size_t n,
     }
     return AP_OK;
 }
+/* 32-byte envelope plus up to 288 original bytes fits in three MAVLink
+   fragments, including the worst case COBS expansion. No FatFs calls here. */
+enum { BACKUP_HEADER=32 };
+_Static_assert(22+BACKUP_HEADER+BRIDGE_BACKUP_CHUNK+3<=BRIDGE_FRAME_MAX,"Backup reply too large");
+static AP_Result backup_request(BridgeProtocol *p,uint8_t command,const uint8_t *in,size_t n,
+                                uint32_t now,uint8_t *out,size_t *extra) {
+    if(n!=20) return AP_BAD_COMMAND;
+    const uint64_t media=u32(in)|((uint64_t)u32(in+4)<<32);
+    const uint32_t token=u32(in+8),index=u32(in+12),offset=u32(in+16);
+    if(!token || (command==BRIDGE_BACKUP_LIST && offset) ||
+       (!media && (command!=BRIDGE_BACKUP_LIST || index))) return AP_BAD_COMMAND;
+    if(!p->log.media_id || (media && media!=p->log.media_id)) return AP_STORAGE_UNAVAILABLE;
+
+    BridgeBackup *b=&p->backup;
+    memset(out,0,BACKUP_HEADER);
+    out[0]=BRIDGE_BACKUP_VERSION;
+    out[1]=BACKUP_BUSY;
+    w32(out+4,(uint32_t)p->log.media_id); w32(out+8,(uint32_t)(p->log.media_id>>32));
+    w32(out+12,token); w32(out+16,index); w32(out+20,offset);
+    *extra=BACKUP_HEADER;
+    int same=b->session==p->session && b->media_id==p->log.media_id && b->token==token &&
+        b->index==index && b->command==command && b->offset==offset;
+    if(same) {
+        b->poll_ms=now;
+        w32(out+28,b->progress);
+    }
+    /* A nested control pass may see an in-progress disk operation. Do not
+       overwrite its arguments, even if a different client has connected. */
+    if(b->phase==LOG_READING || (same && b->phase==LOG_REQUESTED)) return AP_OK;
+    if(!same || b->phase!=LOG_READY) {
+        b->session=p->session; b->media_id=p->log.media_id; b->command=command;
+        b->token=token; b->index=index; b->offset=offset; b->progress=0;
+        b->poll_ms=now; b->phase=LOG_REQUESTED;
+        return AP_OK;
+    }
+    b->phase=LOG_IDLE;
+    out[1]=b->result;
+    if(b->result==BACKUP_ERROR) out[2]=b->detail;
+    if(b->result!=BACKUP_DATA) return AP_OK;
+    if(b->length>BRIDGE_BACKUP_CHUNK ||
+       (command==BRIDGE_BACKUP_LIST && !b->length) ||
+       (command==BRIDGE_BACKUP_READ && (offset>b->size || b->length>b->size-offset ||
+         (b->length<BRIDGE_BACKUP_CHUNK && b->length!=b->size-offset)))) {
+        *extra=0;
+        return AP_BAD_RECORD;
+    }
+    w32(out+24,b->size);
+    w32(out+28,command==BRIDGE_BACKUP_READ?b->crc:0);
+    memcpy(out+BACKUP_HEADER,b->bytes,b->length);
+    *extra+=b->length;
+    if(command==BRIDGE_BACKUP_READ && offset+b->length<b->size) {
+        /* Preload at most one block. The COBS response cache still owns
+           the previous block until a fresh sequence arrives. */
+        b->offset+=b->length;
+        b->progress=0;
+        b->phase=LOG_REQUESTED;
+    }
+    return AP_OK;
+}
 size_t BridgeProtocol_Feed(BridgeProtocol *p,uint8_t byte,Autopilot *a,
     const GPS_Data *g,const OrientationData *o,uint32_t now,uint8_t *reply) {
     if(p->length && (uint32_t)(now-p->last_byte_ms)>100) { p->length=0; p->dropping=1; ++p->errors; }
@@ -273,6 +332,9 @@ size_t BridgeProtocol_Feed(BridgeProtocol *p,uint8_t byte,Autopilot *a,
         break;
     case BRIDGE_LOG_READ:
         result=log_read(&p->log,data,payload,response+18,&extra);
+        break;
+    case BRIDGE_BACKUP_LIST: case BRIDGE_BACKUP_READ:
+        result=backup_request(p,type,data,payload,now,response+18,&extra);
         break;
     default: result=AP_BAD_COMMAND; break;
     }
