@@ -7,7 +7,12 @@
 /* Optional commands. Probe GET_NAV directly, preserving the v3 HELLO bytes. */
 enum { BRIDGE_GET_NAV=9, BRIDGE_SET_NAV=10, BRIDGE_START_SMART_SCAN=11,
        BRIDGE_GET_MANEUVER=12, BRIDGE_LOG_INFO=13, BRIDGE_LOG_READ=14,
-       BRIDGE_BACKUP_LIST=15, BRIDGE_BACKUP_READ=16 };
+       BRIDGE_BACKUP_LIST=15, BRIDGE_BACKUP_READ=16,
+       BRIDGE_FISH_INFO=17, BRIDGE_FISH_READ=18 };
+#define BRIDGE_FISH_VERSION 1U
+#define BRIDGE_FISH_RECORD 64U
+#define BRIDGE_FISH_COUNT 4U
+enum { FISH_DATA, FISH_END, FISH_BUSY, FISH_IO, FISH_GAP, FISH_ACTIVE };
 #define BRIDGE_BACKUP_VERSION 1U
 #define BRIDGE_BACKUP_CHUNK 288U
 enum { BACKUP_DATA, BACKUP_END, BACKUP_BUSY, BACKUP_ERROR, BACKUP_ACTIVE };
@@ -39,6 +44,14 @@ typedef struct {
     uint8_t phase, command, result, detail;
     uint8_t bytes[BRIDGE_BACKUP_CHUNK];
 } BridgeBackup;
+/* Read-only event mailbox. No FatFs types or dependencies in the parser.
+   The SD task publishes only committed indices and validated records. */
+typedef struct {
+    uint64_t media_id;
+    uint32_t last_no, dropped, errors, first_no;
+    uint8_t status, phase, result, count, active;
+    uint8_t bytes[BRIDGE_FISH_RECORD*BRIDGE_FISH_COUNT];
+} BridgeFishing;
 typedef struct { uint32_t session, closed_ms; } BridgeClosedSession;
 typedef struct {
     uint8_t encoded[BRIDGE_FRAME_MAX],cached[BRIDGE_FRAME_MAX];
@@ -50,6 +63,7 @@ typedef struct {
     BridgeClosedSession closed[BRIDGE_CLOSED_SESSIONS];
     BridgeLog log;
     BridgeBackup backup;
+    BridgeFishing fish;
 } BridgeProtocol;
 /* COBS-delimited frames, CRC32, explicit session and monotonic request sequence.
    Returns an encoded reply length (including trailing zero), or zero. */

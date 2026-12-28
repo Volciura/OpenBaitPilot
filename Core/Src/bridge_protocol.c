@@ -95,6 +95,53 @@ static void maneuver_sample(uint8_t *out,const ManeuverRecord *r,uint8_t count) 
     wf32(out+36,r->heading_deg); wf32(out+40,r->yaw_rate_dps); wf32(out+44,r->hdop);
     w16(out+48,r->motor_us); w16(out+50,r->rudder_us); w16(out+52,r->hopper_us);
 }
+enum { FISH_HEADER=20 };
+_Static_assert(22+FISH_HEADER+sizeof(((BridgeFishing *)0)->bytes)+3<=BRIDGE_FRAME_MAX,
+               "Fishing reply too large");
+static AP_Result fishing_request(BridgeFishing *b,uint8_t command,const uint8_t *in,size_t n,
+                                 uint8_t *out,size_t *extra) {
+    memset(out,0,24);
+    out[0]=BRIDGE_FISH_VERSION;
+    w32(out+4,(uint32_t)b->media_id);
+    w32(out+8,(uint32_t)(b->media_id>>32));
+    if(command==BRIDGE_FISH_INFO) {
+        if(n) return AP_BAD_COMMAND;
+        out[1]=b->status;
+        w16(out+2,BRIDGE_FISH_RECORD);
+        w32(out+12,b->last_no); w32(out+16,b->dropped); w32(out+20,b->errors);
+        *extra=24;
+        return AP_OK;
+    }
+    if(n!=12 || !u32(in+8)) return AP_BAD_COMMAND;
+    uint64_t media=u32(in)|((uint64_t)u32(in+4)<<32);
+    if(!media || media!=b->media_id) return AP_STORAGE_UNAVAILABLE;
+    uint32_t first=u32(in+8);
+    w32(out+12,first); w32(out+16,b->last_no);
+    *extra=FISH_HEADER;
+    if(b->active) { out[1]=FISH_ACTIVE; return AP_OK; }
+    if(first>b->last_no) { out[1]=FISH_END; return AP_OK; }
+    out[1]=FISH_BUSY;
+    /* A nested poll during a card wait must never change the request being
+       read. The regular sequence cache handles retransmitted replies. */
+    if(b->phase==LOG_READING) return AP_OK;
+    if(b->phase!=LOG_READY || first!=b->first_no) {
+        b->first_no=first;
+        b->phase=LOG_REQUESTED;
+        return AP_OK;
+    }
+    b->phase=LOG_IDLE;
+    out[1]=b->result;
+    if(b->result!=FISH_DATA) return AP_OK;
+    if(!b->count || b->count>BRIDGE_FISH_COUNT || b->count-1U>b->last_no-first) {
+        *extra=0;
+        return AP_BAD_RECORD;
+    }
+    out[2]=b->count;
+    size_t bytes=b->count*BRIDGE_FISH_RECORD;
+    memcpy(out+FISH_HEADER,b->bytes,bytes);
+    *extra+=bytes;
+    return AP_OK;
+}
 static void log_header(uint8_t *out,const BridgeLog *log) {
     memset(out,0,24);
     out[0]=BRIDGE_LOG_VERSION;
@@ -335,6 +382,9 @@ size_t BridgeProtocol_Feed(BridgeProtocol *p,uint8_t byte,Autopilot *a,
         break;
     case BRIDGE_BACKUP_LIST: case BRIDGE_BACKUP_READ:
         result=backup_request(p,type,data,payload,now,response+18,&extra);
+        break;
+    case BRIDGE_FISH_INFO: case BRIDGE_FISH_READ:
+        result=fishing_request(&p->fish,type,data,payload,response+18,&extra);
         break;
     default: result=AP_BAD_COMMAND; break;
     }

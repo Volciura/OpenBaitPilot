@@ -41,6 +41,7 @@
 #include "sd_logger.h"
 #include "blackbox.h"
 #include "sd_backup.h"
+#include "fishing_journal.h"
 #include "sd_disk.h"
 #include "autopilot_state.h"
 #include "safety_watchdog.h"
@@ -70,6 +71,7 @@ static BridgeProtocol bridge_protocol;
 static SDLogger sd_logger;
 static BlackBox black_box;
 static SDBackup sd_backup;
+static FishingJournal fishing_journal;
 static uint8_t bridge_reply[BRIDGE_FRAME_MAX];
 
 /* USER CODE END PV */
@@ -131,6 +133,9 @@ void SD_ServiceControl(void)
         BlackBox_After(&black_box,&autopilot,&actuator_state,&actuator_config,&rc_state,channels,
                        &autopilot_state.gps,&orientation_data,&autopilot_state.power,applied);
     }
+    bridge_protocol.fish.active=black_box.sink.recording || autopilot.command_status.target_active;
+    FishingJournal_Capture(&fishing_journal,&bridge_protocol.fish,&autopilot,
+                           &autopilot_state.gps,control_ms,recording);
     if (!OBP_USE_BNO086 && !bench_simulator_enabled && !bno086_emulator.enabled) GY91_Process();
     SENS_Process();
     if (!bench_simulator_enabled) W25Q16_Process(&autopilot, HAL_GetTick());
@@ -224,6 +229,11 @@ int main(void)
         BBX_Process(&black_box.sink,bridge_protocol.log.media_id,HAL_GetTick());
         SDBackup_Process(&sd_backup,&sd_logger,&bridge_protocol.log,&black_box.sink,
                          &bridge_protocol.backup,HAL_GetTick());
+        /* Share the mounted card in the outer loop only. Defer event reads
+           to telemetry, BBX writes and existing download requests. */
+        FishingJournal_Process(&fishing_journal,&bridge_protocol.fish,&bridge_protocol.log,
+            !sd_logger.count && !black_box.sink.used &&
+            bridge_protocol.log.phase!=LOG_REQUESTED && bridge_protocol.backup.phase!=LOG_REQUESTED);
     }
   }
   /* USER CODE END 3 */
